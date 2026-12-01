@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyecto_5 - Equipo de Trabajo y Tareas Asignadas | Control de Alimentación y Nutrición</title>
+  <style>
+    :root {
+      --primary: #2e6f40;
+      --primary-dark: #1f4f2d;
+      --primary-light: #eaf4ec;
+      --accent: #3b82f6;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: 2.25rem 2.5rem;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.92;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      background: var(--primary-light);
+      padding: 1rem 2.5rem;
+      border-bottom: 1px solid #d1e7d6;
+      font-size: 0.9rem;
+    }
+
+    .meta-item strong {
+      color: var(--primary-dark);
+    }
+
+    main {
+      padding: 2rem 2.5rem 2.5rem;
+    }
+
+    section {
+      margin-bottom: 2.25rem;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.1rem;
+    }
+
+    p.intro {
+      color: var(--muted);
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .role-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+
+    .role-card h3 {
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .role-card .responsables {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .role-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .subgrupo-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    ul.task-list {
+      padding-left: 1.15rem;
+      margin: 0;
+    }
+
+    ul.task-list li {
+      margin-bottom: 0.3rem;
+    }
+
+    ul.task-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-right: 0.3rem;
+    }
+
+    .pill-pub {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .pill-priv {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .note-box {
+      background: #f1f5f9;
+      border-left: 4px solid #475569;
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .note-box strong {
+      color: #0f172a;
+    }
+
+    footer {
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      padding: 1.15rem 2.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .container {
+        box-shadow: none;
+        border: none;
+      }
+      header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      thead, .subgrupo-tag, .pill-pub, .pill-priv, .meta-bar {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Proyecto en Grupo 2026-27 &bull; Proyecto_2026-27_A.html</div>
+      <h1>Equipo de trabajo y tareas asignadas</h1>
+      <p>Aplicación Web en Yii2 Framework: <strong>Control de Alimentación y Nutrición</strong></p>
+    </header>
+
+    <div class="meta-bar">
+      <div class="meta-item"><strong>Tecnología:</strong> PHP / Yii2 Framework + MySQL</div>
+      <div class="meta-item"><strong>Integrantes:</strong> 8 personas (4 subgrupos de 2)</div>
+      <div class="meta-item"><strong>Control de versiones:</strong> Git (repositorio compartido)</div>
+    </div>
+
+    <main>
+      <!-- SECCIÓN 1: ROLES TRANSVERSALES -->
+      <section>
+        <h2>1. Responsabilidades transversales del equipo</h2>
+        <p class="intro">
+          Además del desarrollo de sus módulos funcionales en Yii2, cada subgrupo asume una responsabilidad transversal clave para garantizar la coordinación, la consistencia de los datos y la calidad visual del proyecto.
+        </p>
+        <div class="roles-grid">
+          <div class="role-card">
+            <h3>Coordinación y organización</h3>
+            <div class="responsables">Silvia y Paula</div>
+            <p>Coordinación general del equipo, seguimiento de plazos, gestión del repositorio Git (ramas y fusiones), unificación de documentación y preparación de la entrega final.</p>
+          </div>
+          <div class="role-card">
+            <h3>Diseño y control de base de datos</h3>
+            <div class="responsables">Javier y Hugo</div>
+            <p>Diseño del modelo relacional, creación y mantenimiento del script SQL-DDL, diagrama E-R, claves foráneas y datos iniciales.</p>
+          </div>
+          <div class="role-card">
+            <h3>Diseño web y estilos (UI/UX)</h3>
+            <div class="responsables">Yanira y Laura</div>
+            <p>Definición de la identidad visual, plantilla principal, hojas de estilo CSS/Bootstrap 5/jQuery UI, diseño responsive y coherencia entre parte pública y privada.</p>
+          </div>
+          <div class="role-card">
+            <h3>Arquitectura Yii2 y permisos</h3>
+            <div class="responsables">Eloy y Omar</div>
+            <p>Configuración base del proyecto Yii2, conexión a BD, configuración del sistema de autenticación y control de acceso por roles (RBAC) y soporte técnico de integración.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: SUBGRUPOS Y TAREAS -->
+      <section>
+        <h2>2. Subgrupos de trabajo y módulos asignados en Yii2</h2>
+        <p class="intro">
+          El desarrollo se divide en 4 bloques funcionales independientes para facilitar el trabajo paralelo en Git y permitir la identificación clara de las aportaciones de cada subgrupo.
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 13%;">Subgrupo</th>
+                <th style="width: 16%;">Integrantes</th>
+                <th style="width: 21%;">Módulo funcional</th>
+                <th style="width: 50%;">Tareas específicas (Parte pública y privada)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="subgrupo-tag">Subgrupo 1</span></td>
+                <td>
+                  <strong>Silvia</strong> <em>Pérez</em><br>
+                  <strong>Paula</strong> <em>Taramona</em>
+                </td>
+                <td><strong>Usuarios, perfiles y metas nutricionales</strong></td>
+                <td>
+                  <ul class="task-list">
+                    <li><span class="pill pill-pub">Pública</span> Registro de nuevos usuarios, inicio/cierre de sesión y recuperación de acceso.</li>
+                    <li><span class="pill pill-priv">Privada</span> Gestión del perfil personal (edad, peso, altura, alergias y preferencias alimentarias).</li>
+                    <li><span class="pill pill-priv">Privada</span> Configuración de metas diarias y objetivos de salud (calorías, proteínas, carbohidratos, grasas y consumo de agua; pérdida de peso o ganancia muscular).</li>
+                    <li><span class="pill pill-priv">Privada</span> Panel de administración de usuarios y asignación de roles (exclusivo Super-Admin).</li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="subgrupo-tag">Subgrupo 2</span></td>
+                <td>
+                  <strong>Javier</strong> <em>Román</em><br>
+                  <strong>Hugo</strong> <em>García</em>
+                </td>
+                <td><strong>Catálogo de alimentos y recetas saludables</strong></td>
+                <td>
+                  <ul class="task-list">
+                    <li><span class="pill pill-pub">Pública</span> Buscador de alimentos con ficha nutricional y búsqueda por código de barras.</li>
+                    <li><span class="pill pill-pub">Pública</span> Catálogo público de recetas saludables filtrable por categoría y preferencias.</li>
+                    <li><span class="pill pill-priv">Privada</span> Mantenimiento CRUD de la base de datos de alimentos (calorías, macros, código de barras).</li>
+                    <li><span class="pill pill-priv">Privada</span> Mantenimiento CRUD de recetas saludables e ingredientes (rol Nutricionista / Admin).</li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="subgrupo-tag">Subgrupo 3</span></td>
+                <td>
+                  <strong>Yanira</strong> <em>Porras</em><br>
+                  <strong>Laura</strong> <em>Munera</em>
+                </td>
+                <td><strong>Portada, comunidad y sugerencias de comidas</strong></td>
+                <td>
+                  <ul class="task-list">
+                    <li><span class="pill pill-pub">Pública</span> Diseño e implementación de la portada de la aplicación y páginas informativas.</li>
+                    <li><span class="pill pill-pub">Pública</span> Visualización de publicaciones y consejos de la sección de Comunidad y Soporte.</li>
+                    <li><span class="pill pill-priv">Privada</span> Creación de publicaciones/comentarios en la comunidad y panel de moderación (rol Moderador).</li>
+                    <li><span class="pill pill-priv">Privada</span> Módulo de sugerencias automáticas de comidas según preferencias alimentarias y calorías disponibles.</li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="subgrupo-tag">Subgrupo 4</span></td>
+                <td>
+                  <strong>Eloy</strong> <em>Ruiz</em><br>
+                  <strong>Omar</strong> <em>Razzouki</em>
+                </td>
+                <td><strong>Diario de comidas, agua, actividad e informes</strong></td>
+                <td>
+                  <ul class="task-list">
+                    <li><span class="pill pill-priv">Privada</span> Registro diario de comidas (desayuno, comida, cena, snacks) con cálculo automático de calorías y macronutrientes.</li>
+                    <li><span class="pill pill-priv">Privada</span> Seguimiento del consumo diario de agua y gestión de recordatorios (comidas e hidratación).</li>
+                    <li><span class="pill pill-priv">Privada</span> Registro/importación de actividad física (simulación de sincronización con dispositivos de salud).</li>
+                    <li><span class="pill pill-priv">Privada</span> Generación de informes y resúmenes de progreso semanales y mensuales frente a las metas del usuario.</li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: ROLES DE ACCESO DE LA APLICACIÓN -->
+      <section>
+        <h2>3. Roles de acceso previstos en la aplicación</h2>
+        <p class="intro">
+          Cumpliendo con el requisito obligatorio de control de acceso, la aplicación contará con 5 roles diferenciados, preparada para incorporar nuevos perfiles si fuese necesario:
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">Rol del sistema</th>
+                <th style="width: 20%;">Tipo de acceso</th>
+                <th style="width: 56%;">Permisos principales</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Usuario invitado</strong></td>
+                <td>No autenticado</td>
+                <td>Acceso a la parte pública: portada, consulta de recetas saludables, buscador básico de alimentos, lectura de la comunidad y registro/login.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Usuario registrado</strong></td>
+                <td>Autenticado (estándar)</td>
+                <td>Gestión de su perfil y metas, registro diario de comidas, agua y actividad física, recepción de sugerencias/recordatorios, visualización de informes y participación en la comunidad.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Nutricionista / Editor</strong></td>
+                <td>Autenticado (gestión)</td>
+                <td>Mantenimiento (CRUD) del catálogo oficial de alimentos, validación de información nutricional y publicación/edición de recetas saludables.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Moderador</strong></td>
+                <td>Autenticado (gestión)</td>
+                <td>Supervisión y moderación de publicaciones y comentarios en la sección de Comunidad y Soporte.</td>
+              </tr>
+              <tr>
+                <td><strong>5. Super-Administrador</strong></td>
+                <td>Control total</td>
+                <td>Acceso completo a todas las funcionalidades públicas y privadas, gestión de usuarios y asignación de roles, pudiendo operar con cualquier perfil del sistema.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: METODOLOGÍA Y PLANIFICACIÓN -->
+      <section>
+        <h2>4. Metodología de trabajo y control de versiones</h2>
+        <div class="note-box">
+          <strong>Normas de colaboración del equipo:</strong>
+          Todos los integrantes trabajarán sobre el mismo repositorio Git, realizando <em>commits</em> frecuentes y descriptivos que reflejen el progreso individual. Los documentos de especificación se mantendrán en la carpeta <code>/proyecto</code> y los scripts en <code>/sql</code>. Antes de generar el archivo comprimido <code>.zip</code> de entrega, se verificará la integración de los cuatro módulos y se excluirá la carpeta de librerías (<code>/librerias</code>) conforme a las indicaciones dadas.
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Proyecto Yii2 Framework — Control de Alimentación y Nutrición</span>
+      <span>Curso Académico 2026-27</span>
+    </footer>
+  </div>
+</body>
+</html>
