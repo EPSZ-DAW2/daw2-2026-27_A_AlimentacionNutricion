@@ -31,7 +31,7 @@ $items = [
         'url' => ['/test'],
     ],
     [
-        'label' => 'Logout (' . Html::encode(Yii::$app->user->identity?->username ?? '') . ')',
+        'label' => 'Logout (' . Html::encode(Yii::$app->user->identity?->Username ?? '') . ')',
         'url' => ['/site/logout'],
         'linkOptions' => [
             'data-method' => 'post',

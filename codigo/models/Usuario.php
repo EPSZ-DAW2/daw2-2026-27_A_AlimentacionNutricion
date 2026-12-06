@@ -2,156 +2,56 @@
 
 namespace app\models;
 
-//EPSZ-DAW2: Comenta la línea siguiente cuando tengas configurado este modelo.
-throw new \Exception( 'Configura el modelo Usuario según el diseño del proyecto antes de poder hacer "login".');
+use Yii;
+use yii\db\ActiveRecord;
+use yii\web\IdentityInterface;
 
-class Usuario extends \yii\db\ActiveRecord
-  implements \yii\web\IdentityInterface
+class Usuario extends ActiveRecord implements IdentityInterface
 {
-  
-  //Atributos para almacenar el control de cambio de la posible contraseña.
-  public $password1;
-  public $password2;
-  
-  //--->>>
-  // Métodos necesarios para configurar el modelo respecto de la tabla a la que representa en la base de datos.
-  //--->>>
-  
-  /**
-   * {@inheritdoc}
-   */
-  public static function tableName()
-  {
-    //*** Sustituir "TABLA_USUARIOS" por el nombre correspondiente.
-    return '{{%TABLA_USUARIOS}}';
-  }
-  
-  //PENDIENTE: Método "rules".
-  //PENDIENTE: Método "attributeLabels".
-  //PENDIENTE: Método "scenarios" (opcional).
-  //PENDIENTE: Método "find".
-  
-  //<<<---
-  // Métodos necesarios para configurar el modelo respecto de la tabla a la que representa en la base de datos.
-  //<<<---
-  
-  //--->>>
-  // Métodos necesarios para cumplir con el "IdentityInterface".
-  //--->>>
-  
-  /**
-   * {@inheritdoc}
-   */
-  public static function findIdentity($id)
-  {
-    $model= null;
-    
-    //Programar aquí la carga de un "Usuario" por su clave primaria.
-    if (!empty( $id)) $model= static::findOne( $id);
-    
-    return $model;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public static function findIdentityByAccessToken($token, $type = null)
-  {
-    $model= null;
-    
-    //Programar aquí la carga de un "Usuario" por su "token" de acceso 
-    //el cual puede ser una variante de su clave primaria o similar para
-    //asegurar que sea único en la tabla correspondiente.
-    //*** Sustituir "CAMPO_TOKEN" por el nombre correspondiente.
-    if (!empty( $token)) $model= static::findOne( ['CAMPO_TOKEN'=>$token]);
-    
-    return $model;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public function getId()
-  {
-    //*** Sustituir "CAMPO_CLAVE_PRIMARIA" por el nombre correspondiente.
-    return $this->CAMPO_CLAVE_PRIMARIA;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public function getAuthKey()
-  {
-    //*** Sustituir "CAMPO_CLAVE_AUTORIZACION" por el nombre correspondiente
-    //o generar un resultado en función del campo "CAMPO_CLAVE_PRIMARIA" si
-    //no se implementa un servicio web que necesite mayor seguridad.
-    return $this->CAMPO_CLAVE_AUTORIZACION;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public function validateAuthKey($authKey)
-  {
-    return $this->getAuthKey() === $authKey;
-  }
-  
-  //<<<---
-  // Métodos necesarios para cumplir con el "IdentityInterface".
-  //<<<---
-  
-  /**
-   * Buscar un modelo "Usuario" por su nombre de usuario o el típico campo
-   * "login" o "email" o similar.
-   *
-   * Este método no pertenece al "IdentityInterface", se introduce para 
-   * delegar el sistema de "login" al "LoginForm".
-   *
-   * @param string $username
-   * @return static|null
-   */
-  public static function findByUsername($username)
-  {
-    $model= null;
-    
-    //Programar aquí la carga de un "Usuario" por su "login" de usuario o similar.
-    //*** Sustituir "CAMPO_LOGIN" por el nombre correspondiente.
-    //*** Descomentar y sustituir "CAMPO_ACTIVO" por el nombre correspondiente
-    //si se utiliza un posible sistema de usuario activo o inactivo.
-    //*** Descomentar y sustituir "CAMPO_BLOQUEADO" por el nombre correspondiente
-    //si se utiliza un posible sistema de usuario bloqueado o no bloqueado.
-    if (!empty( $username)) $model= static::findOne([
-        'CAMPO_LOGIN'=>$username
-      //, 'CAMPO_ACTIVO'=>true
-      //, 'CAMPO_BLOQUEADO'=>false
-    ]);
-    
-    return $model;
-  }
+    public static function tableName()
+    {
+        return 'Usuario';
+    }
 
-  /**
-   * Validar la contraseña recibida con la que contiene la instancia actual
-   * del modelo de usuario.
-   *
-   * Este método no pertenece al "IdentityInterface", se introduce para 
-   * delegar el sistema de "login" al "LoginForm".
-   *
-   * @param string $password password a validar
-   * @return bool Si la clave es válida para el usuario actual.
-   */
-  public function validatePassword($password)
-  {
-    //*** Sustituir "CAMPO_PASSWORD" por el nombre correspondiente.
-    //*** Si el "CAMPO_PASSWORD" está ofuscado-diversificado por alguna 
-    //función HASH se debe aplicar la función HASH a "$password" antes 
-    //de comparar, o si se usa el sistema "Security" de Yii2, se debe hacer
-    //la comparación usando sus funcionalidades.
-    return ($this->CAMPO_PASSWORD === $password);
-    /*---*-/
-    $hashPassword= ALGUNA_FUNCION_HASH( $password);
-    return ($this->CAMPO_PASSWORD === $hashPassword);
-    //---*/
-    
-  }
-  
+    public static function findIdentity($id)
+    {
+        return static::findOne(['Usuario_ID' => $id, 'Activo' => 1]);
+    }
+
+    public static function findIdentityByAccessToken($token, $type = null)
+    {
+        return null;
+    }
+
+    public static function findByUsername($username)
+    {
+        return static::findOne(['Username' => $username, 'Activo' => 1]);
+    }
+
+    public function getId()
+    {
+        return $this->Usuario_ID;
+    }
+
+    public function getAuthKey()
+    {
+        return hash_hmac('sha256', $this->Usuario_ID . ':' . $this->Password,
+            Yii::$app->request->cookieValidationKey);
+    }
+
+    public function validateAuthKey($authKey)
+    {
+        return is_string($authKey) && hash_equals($this->getAuthKey(), $authKey);
+    }
+
+    public function validatePassword($password)
+    {
+        return Yii::$app->security->validatePassword($password, $this->Password);
+    }
+
+    public function esRegistrado()
+    {
+        return (new \yii\db\Query())->from('Registrado')
+            ->where(['Usuario_ID' => $this->getId()])->exists();
+    }
 }
