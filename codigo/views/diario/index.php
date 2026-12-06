@@ -45,7 +45,23 @@ $this->title = 'Mi diario';
 <?= GridView::widget([
     'dataProvider' => $comidas,
     'columns' => ['Fecha:date', 'Momento', 'Titulo:text:Receta', 'kcal:decimal:kcal',
-        'proteina:decimal:Proteína (g)', 'carbohidratos:decimal:Carbohidratos (g)', 'grasas:decimal:Grasas (g)'],
+        'proteina:decimal:Proteína (g)', 'carbohidratos:decimal:Carbohidratos (g)', 'grasas:decimal:Grasas (g)',
+        [
+            'header' => 'Acciones',
+            'format' => 'raw',
+            'value' => static function ($fila) use ($fecha) {
+                $id = $fila['Comida_ID'];
+
+                return Html::a('Editar', ['editar-comida', 'id' => $id], ['class' => 'btn btn-sm btn-outline-primary me-2'])
+                    . Html::beginForm(['eliminar-comida', 'id' => $id, 'fecha' => $fecha], 'post', ['class' => 'd-inline'])
+                    . Html::submitButton('Eliminar', [
+                        'class' => 'btn btn-sm btn-outline-danger',
+                        'onclick' => "return confirm('¿Eliminar esta comida y todas sus recetas?');",
+                    ])
+                    . Html::endForm();
+            },
+        ],
+    ],
 ]) ?>
 
 <h2>Agua</h2>
