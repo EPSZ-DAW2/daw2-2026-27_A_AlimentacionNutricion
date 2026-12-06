@@ -55,7 +55,6 @@ class Diario
 
     public function resumenDelDia(string $fecha): array
     {
-        // Suma todas las comidas del día, incluidas las de otras páginas.
         $comidas = $this->comidasDelDia($fecha)->orderBy([]);
         $totales = (new Query())->from(['comidas' => $comidas])->select([
             'kcal' => new Expression('COALESCE(SUM(kcal), 0)'),
@@ -67,6 +66,51 @@ class Diario
         $totales['agua'] = (int) $this->aguaDelDia($fecha)->orderBy([])->sum('d.Cantidad');
 
         return $totales;
+    }
+
+    public function buscarComida(int $id): ?array
+    {
+        $comida = (new Query())->select(['d.Fecha', 'd.Momento'])
+            ->from(['c' => 'Comida1'])
+            ->innerJoin(['d' => 'Comida2'], 'c.Comida_ID = d.Comida_ID')
+            ->where(['c.Comida_ID' => $id, 'c.Registrado_ID' => $this->usuarioId])->one();
+
+        if ($comida === false) {
+            return null;
+        }
+
+        $comida['recetas'] = (new Query())->select('Receta_ID')->from('Se_Hace')
+            ->where(['Comida_ID' => $id])->column();
+        return $comida;
+    }
+
+    public function actualizarComida(int $id, string $fecha, string $momento, array $recetas): bool
+    {
+        return Yii::$app->db->transaction(function (Connection $bd) use ($id, $fecha, $momento, $recetas) {
+            $propia = $bd->createCommand(
+                'SELECT Comida_ID FROM Comida1 WHERE Comida_ID = :id AND Registrado_ID = :usuario FOR UPDATE',
+                [':id' => $id, ':usuario' => $this->usuarioId]
+            )->queryScalar();
+            if ($propia === false) {
+                return false;
+            }
+
+            $bd->createCommand()->update('Comida2', [
+                'Fecha' => $fecha, 'Momento' => $momento,
+            ], ['Comida_ID' => $id])->execute();
+            $bd->createCommand()->delete('Se_Hace', ['Comida_ID' => $id])->execute();
+            $filas = array_map(static fn ($receta) => [$id, $receta], array_values(array_unique(array_map('intval', $recetas))));
+            $bd->createCommand()->batchInsert('Se_Hace', ['Comida_ID', 'Receta_ID'], $filas)->execute();
+
+            return true;
+        });
+    }
+
+    public function eliminarComida(int $id): bool
+    {
+        return Yii::$app->db->createCommand()->delete('Comida1', [
+            'Comida_ID' => $id, 'Registrado_ID' => $this->usuarioId,
+        ])->execute() === 1;
     }
 
     public function guardarComida($formulario)

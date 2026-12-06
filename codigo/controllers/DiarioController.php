@@ -11,6 +11,7 @@ use yii\base\DynamicModel;
 use yii\validators\DateValidator;
 use yii\web\BadRequestHttpException;
 use yii\web\Controller;
+use yii\web\NotFoundHttpException;
 
 class DiarioController extends Controller
 {
@@ -25,7 +26,7 @@ class DiarioController extends Controller
                     'matchCallback' => static fn () => Yii::$app->user->identity->esRegistrado(),
                 ]],
             ],
-            'verbs' => ['class' => VerbFilter::class, 'actions' => ['cambiar-recordatorio' => ['POST']]],
+            'verbs' => ['class' => VerbFilter::class, 'actions' => ['cambiar-recordatorio' => ['POST'], 'editar-comida' => ['GET', 'POST'], 'eliminar-comida' => ['POST']]],
         ];
     }
 
@@ -80,6 +81,54 @@ class DiarioController extends Controller
             'tomas' => $diario->aguaDelDia($fecha)->limit(10)->all(),
             'fecha' => $fecha, 'resumen' => $resumen, 'avisos' => $diario->recordatorios()->all(),
         ]);
+    }
+
+    public function actionEditarComida(int $id)
+    {
+        $diario = new Diario((int) Yii::$app->user->id);
+        $comida = $diario->buscarComida($id);
+        if ($comida === null) {
+            throw new NotFoundHttpException('Comida no encontrada.');
+        }
+
+        $recetas = Diario::recetas();
+        $momento = ucfirst(strtolower($comida['Momento']));
+        $momentos = array_unique(['Desayuno', 'Comida', 'Cena', 'Snack', $momento]);
+        $formulario = (new DynamicModel([
+            'fecha' => $comida['Fecha'], 'momento' => $momento, 'recetas' => $comida['recetas'],
+        ]))
+            ->addRule(['fecha', 'momento', 'recetas'], 'required')
+            ->addRule('fecha', 'date', ['format' => 'php:Y-m-d', 'strictDateFormat' => true])
+            ->addRule('momento', 'in', ['range' => $momentos])
+            ->addRule('recetas', 'each', ['rule' => ['in', 'range' => array_keys($recetas)]]);
+
+        if ($formulario->load(Yii::$app->request->post()) && $formulario->validate()) {
+            if (!$diario->actualizarComida($id, $formulario->fecha, $formulario->momento, $formulario->recetas)) {
+                throw new NotFoundHttpException('Comida no encontrada.');
+            }
+
+            Yii::$app->session->setFlash('success', 'Comida actualizada.');
+            return $this->redirect(['index', 'fecha' => $formulario->fecha]);
+        }
+
+        return $this->render('editar', [
+            'formulario' => $formulario,
+            'recetas' => $recetas,
+            'momentos' => array_combine($momentos, $momentos),
+            'fechaOriginal' => $comida['Fecha'],
+        ]);
+    }
+
+    public function actionEliminarComida(int $id)
+    {
+        $fecha = $this->fechaSeleccionada();
+        $diario = new Diario((int) Yii::$app->user->id);
+        if (!$diario->eliminarComida($id)) {
+            throw new NotFoundHttpException('Comida no encontrada.');
+        }
+
+        Yii::$app->session->setFlash('success', 'Comida eliminada.');
+        return $this->redirect(['index', 'fecha' => $fecha]);
     }
 
     public function actionCambiarRecordatorio(int $id)
