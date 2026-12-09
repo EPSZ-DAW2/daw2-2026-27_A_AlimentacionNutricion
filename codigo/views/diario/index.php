@@ -3,10 +3,44 @@
 use yii\bootstrap5\ActiveForm;
 use yii\grid\GridView;
 use yii\helpers\Html;
+use yii\helpers\Json;
+use yii\helpers\Url;
 
 $this->title = 'Mi diario';
+$medidas = [
+    'kcal' => ['Calorías', 'kcal'],
+    'proteina' => ['Proteínas', 'g'],
+    'carbohidratos' => ['Carbohidratos', 'g'],
+    'grasas' => ['Grasas', 'g'],
+    'agua' => ['Agua', 'ml'],
+];
+$urlAvisos = Json::htmlEncode(Url::to(['avisos', 'fecha' => $fecha]));
+$this->registerJs(<<<JS
+const contenedorAvisos = document.getElementById('avisos-del-diario');
+window.setInterval(async () => {
+    if (document.hidden || contenedorAvisos.contains(document.activeElement)) {
+        return;
+    }
+
+    const respuesta = await fetch($urlAvisos).catch(() => null);
+    if (!respuesta || !respuesta.ok || respuesta.redirected) {
+        return;
+    }
+
+    const contenido = document.createElement('template');
+    contenido.innerHTML = await respuesta.text();
+    if (contenido.content.textContent.trim() !== contenedorAvisos.textContent.trim()
+        && !contenedorAvisos.contains(document.activeElement)) {
+        contenedorAvisos.replaceChildren(contenido.content);
+    }
+}, 30000);
+JS);
 ?>
 <h1><?= Html::encode($this->title) ?></h1>
+
+<section id="avisos-del-diario" aria-live="polite">
+    <?= $this->render('_avisos', ['pendientes' => $pendientes, 'fecha' => $fecha]) ?>
+</section>
 
 <h2>Resumen diario</h2>
 <?= Html::beginForm(['index'], 'get', ['class' => 'd-flex flex-wrap gap-2 align-items-center mb-3']) ?>
@@ -15,20 +49,29 @@ $this->title = 'Mi diario';
 <?= Html::submitButton('Ver día', ['class' => 'btn btn-outline-primary']) ?>
 <?= Html::endForm() ?>
 
-<table class="table table-bordered mb-4">
+<table class="table table-bordered mb-3">
     <thead>
-        <tr><th>Calorías</th><th>Proteínas</th><th>Carbohidratos</th><th>Grasas</th><th>Agua</th></tr>
+        <tr><th>Consumo</th><th>Registrado</th><th>Meta</th><th>Progreso</th></tr>
     </thead>
     <tbody>
-        <tr>
-            <td><?= number_format((float) $resumen['kcal'], 2, ',', '.') ?> kcal</td>
-            <td><?= number_format((float) $resumen['proteina'], 2, ',', '.') ?> g</td>
-            <td><?= number_format((float) $resumen['carbohidratos'], 2, ',', '.') ?> g</td>
-            <td><?= number_format((float) $resumen['grasas'], 2, ',', '.') ?> g</td>
-            <td><?= $resumen['agua'] ?> ml</td>
-        </tr>
+        <?php foreach ($medidas as $clave => [$etiqueta, $unidad]): ?>
+            <?php
+            $decimales = $clave === 'agua' ? 0 : 2;
+            $consumo = (float) $resumen[$clave];
+            $objetivo = $meta === null ? null : (float) $meta[$clave];
+            ?>
+            <tr>
+                <th scope="row"><?= Html::encode($etiqueta) ?></th>
+                <td><?= number_format($consumo, $decimales, ',', '.') ?> <?= $unidad ?></td>
+                <td><?= $objetivo === null ? '—' : number_format($objetivo, $decimales, ',', '.') . ' ' . $unidad ?></td>
+                <td><?= $objetivo > 0 ? number_format($consumo / $objetivo * 100, 1, ',', '.') . ' %' : '—' ?></td>
+            </tr>
+        <?php endforeach; ?>
     </tbody>
 </table>
+<?php if ($meta === null): ?>
+    <p>No tienes una meta configurada para este día.</p>
+<?php endif; ?>
 
 <h2>Comidas</h2>
 <?php if (!$recetas): ?>

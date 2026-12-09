@@ -68,6 +68,45 @@ class Diario
         return $totales;
     }
 
+    public function metaDelDia(string $fecha): ?array
+    {
+        $meta = (new Query())->select([
+            'kcal' => 'd.Kcal',
+            'proteina' => 'd.Proteina_g',
+            'carbohidratos' => 'd.Carbohidratos_g',
+            'grasas' => 'd.Grasas_g',
+            'agua' => 'd.Ml',
+        ])->from(['c' => 'Meta_Diaria1'])
+            ->innerJoin(['d' => 'Meta_Diaria2'], 'd.Meta_ID = c.Meta_ID')
+            ->where(['c.Registrado_ID' => $this->usuarioId, 'd.Fecha' => $fecha])
+            ->orderBy(['d.Meta_ID' => SORT_DESC])->one();
+
+        return $meta === false ? null : $meta;
+    }
+
+    public function avisosPendientes(): array
+    {
+        return $this->recordatorios()
+            ->leftJoin(['v' => 'Recordatorio_Visto'], 'v.Recordatorio_ID = d.Recordatorio_ID AND v.Fecha = CURRENT_DATE()')
+            ->andWhere(['d.Activo' => 1, 'v.Recordatorio_ID' => null])
+            ->andWhere(['<=', 'd.Hora', new Expression('CURRENT_TIME()')])
+            ->all();
+    }
+
+    public function marcarAvisoVisto(int $id): void
+    {
+        Yii::$app->db->createCommand(
+            'INSERT INTO Recordatorio_Visto (Recordatorio_ID, Fecha)
+             SELECT d.Recordatorio_ID, CURRENT_DATE()
+             FROM Recordatorio2 d
+             INNER JOIN Recordatorio c ON c.Recordatorio_ID = d.Recordatorio_ID
+             WHERE d.Recordatorio_ID = :id AND c.Registrado_ID = :usuario
+               AND d.Activo = 1 AND d.Hora <= CURRENT_TIME()
+             ON DUPLICATE KEY UPDATE Fecha = CURRENT_DATE()',
+            [':id' => $id, ':usuario' => $this->usuarioId]
+        )->execute();
+    }
+
     public function buscarComida(int $id): ?array
     {
         $comida = (new Query())->select(['d.Fecha', 'd.Momento'])
