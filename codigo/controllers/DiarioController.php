@@ -26,7 +26,7 @@ class DiarioController extends Controller
                     'matchCallback' => static fn () => Yii::$app->user->identity->esRegistrado(),
                 ]],
             ],
-            'verbs' => ['class' => VerbFilter::class, 'actions' => ['cambiar-recordatorio' => ['POST'], 'editar-comida' => ['GET', 'POST'], 'eliminar-comida' => ['POST']]],
+            'verbs' => ['class' => VerbFilter::class, 'actions' => ['cambiar-recordatorio' => ['POST'], 'editar-comida' => ['GET', 'POST'], 'eliminar-comida' => ['POST'], 'avisos' => ['GET'], 'marcar-aviso-visto' => ['POST']]],
         ];
     }
 
@@ -80,6 +80,8 @@ class DiarioController extends Controller
             ]),
             'tomas' => $diario->aguaDelDia($fecha)->limit(10)->all(),
             'fecha' => $fecha, 'resumen' => $resumen, 'avisos' => $diario->recordatorios()->all(),
+            'meta' => $diario->metaDelDia($fecha),
+            'pendientes' => $diario->avisosPendientes(),
         ]);
     }
 
@@ -135,6 +137,26 @@ class DiarioController extends Controller
     {
         $fecha = $this->fechaSeleccionada();
         (new Diario((int) Yii::$app->user->id))->cambiarRecordatorio($id);
+
+        return $this->redirect(['index', 'fecha' => $fecha]);
+    }
+
+    public function actionAvisos()
+    {
+        Yii::$app->response->headers->set('Cache-Control', 'no-store');
+        $diario = new Diario((int) Yii::$app->user->id);
+
+        return $this->renderPartial('_avisos', [
+            'pendientes' => $diario->avisosPendientes(),
+            'fecha' => $this->fechaSeleccionada(),
+        ]);
+    }
+
+    public function actionMarcarAvisoVisto(int $id)
+    {
+        $fecha = $this->fechaSeleccionada();
+        $diario = new Diario((int) Yii::$app->user->id);
+        $diario->marcarAvisoVisto($id);
 
         return $this->redirect(['index', 'fecha' => $fecha]);
     }
