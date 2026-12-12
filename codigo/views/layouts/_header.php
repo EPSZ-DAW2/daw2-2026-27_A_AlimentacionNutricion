@@ -8,6 +8,11 @@ use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 use yii\helpers\Html;
 
+$usuario = Yii::$app->user->identity;
+$esAdministrador = $usuario?->esSuperAdministrador() ?? false;
+$puedeAccederA4 = $esAdministrador || ($usuario?->esRegistrado() ?? false);
+$perfilActivo = $esAdministrador ? Yii::$app->session->get('perfilA4:' . $usuario->id) : null;
+
 $items = [
     [
         'label' => 'Home',
@@ -25,6 +30,21 @@ $items = [
         'label' => 'Login',
         'url' => ['/site/login'],
         'visible' => Yii::$app->user->isGuest,
+    ],
+    [
+        'label' => 'Actividad física',
+        'url' => ['/actividad-fisica/index'],
+        'visible' => $puedeAccederA4,
+    ],
+    [
+        'label' => 'Mi diario',
+        'url' => ['/diario/index'],
+        'visible' => $puedeAccederA4,
+    ],
+    [
+        'label' => $perfilActivo === null ? 'Elegir perfil' : 'Perfil activo: #' . (int) $perfilActivo,
+        'url' => ['/diario/perfil'],
+        'visible' => $esAdministrador,
     ],
     [
         'label' => 'Test JUI & BS5',

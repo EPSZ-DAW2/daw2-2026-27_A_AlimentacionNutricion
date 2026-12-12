@@ -55,7 +55,14 @@ class Diario
 
     public function resumenDelDia(string $fecha): array
     {
-        $comidas = $this->comidasDelDia($fecha)->orderBy([]);
+        $fin = (new \DateTimeImmutable($fecha))->modify('+1 day')->format('Y-m-d');
+        return $this->resumenDelPeriodo($fecha, $fin);
+    }
+
+    public function resumenDelPeriodo(string $inicio, string $fin): array
+    {
+        $rango = ['and', ['>=', 'd.Fecha', $inicio], ['<', 'd.Fecha', $fin]];
+        $comidas = $this->comidas()->andWhere($rango)->orderBy([]);
         $totales = (new Query())->from(['comidas' => $comidas])->select([
             'kcal' => new Expression('COALESCE(SUM(kcal), 0)'),
             'proteina' => new Expression('COALESCE(SUM(proteina), 0)'),
@@ -63,14 +70,41 @@ class Diario
             'grasas' => new Expression('COALESCE(SUM(grasas), 0)'),
         ])->one();
 
-        $totales['agua'] = (int) $this->aguaDelDia($fecha)->orderBy([])->sum('d.Cantidad');
+        $totales['agua'] = (int) $this->agua()->andWhere($rango)->orderBy([])->sum('d.Cantidad');
 
         return $totales;
     }
 
     public function metaDelDia(string $fecha): ?array
     {
-        $meta = (new Query())->select([
+        $meta = $this->metas()->andWhere(['d.Fecha' => $fecha])->one();
+        return $meta === false ? null : $meta;
+    }
+
+    public function metasDelPeriodo(string $inicio, string $fin): array
+    {
+        $filas = $this->metas()->addSelect(['fecha' => 'd.Fecha'])
+            ->andWhere(['>=', 'd.Fecha', $inicio])
+            ->andWhere(['<', 'd.Fecha', $fin])->all();
+
+        $dias = [];
+        $totales = array_fill_keys(['kcal', 'proteina', 'carbohidratos', 'grasas', 'agua'], 0);
+        foreach ($filas as $fila) {
+            if (isset($dias[$fila['fecha']])) {
+                continue;
+            }
+            $dias[$fila['fecha']] = true;
+            foreach ($totales as $medida => $total) {
+                $totales[$medida] = $total + $fila[$medida];
+            }
+        }
+
+        return ['dias' => count($dias), 'totales' => $totales];
+    }
+
+    private function metas(): Query
+    {
+        return (new Query())->select([
             'kcal' => 'd.Kcal',
             'proteina' => 'd.Proteina_g',
             'carbohidratos' => 'd.Carbohidratos_g',
@@ -78,10 +112,8 @@ class Diario
             'agua' => 'd.Ml',
         ])->from(['c' => 'Meta_Diaria1'])
             ->innerJoin(['d' => 'Meta_Diaria2'], 'd.Meta_ID = c.Meta_ID')
-            ->where(['c.Registrado_ID' => $this->usuarioId, 'd.Fecha' => $fecha])
-            ->orderBy(['d.Meta_ID' => SORT_DESC])->one();
-
-        return $meta === false ? null : $meta;
+            ->where(['c.Registrado_ID' => $this->usuarioId])
+            ->orderBy(['d.Meta_ID' => SORT_DESC]);
     }
 
     public function avisosPendientes(): array
