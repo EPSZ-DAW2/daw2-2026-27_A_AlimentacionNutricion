@@ -43,6 +43,10 @@ JS);
 </section>
 
 <h2>Resumen diario</h2>
+<p>
+    <?= Html::a('Ver semana', ['informe', 'periodo' => 'semana', 'fecha' => $fecha], ['class' => 'btn btn-outline-secondary']) ?>
+    <?= Html::a('Ver mes', ['informe', 'periodo' => 'mes', 'fecha' => $fecha], ['class' => 'btn btn-outline-secondary']) ?>
+</p>
 <?= Html::beginForm(['index'], 'get', ['class' => 'd-flex flex-wrap gap-2 align-items-center mb-3']) ?>
 <?= Html::label('Fecha del resumen', 'fecha-resumen') ?>
 <?= Html::input('date', 'fecha', $fecha, ['id' => 'fecha-resumen', 'class' => 'form-control w-auto', 'required' => true]) ?>

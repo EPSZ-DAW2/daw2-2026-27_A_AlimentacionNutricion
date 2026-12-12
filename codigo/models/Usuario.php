@@ -54,4 +54,15 @@ class Usuario extends ActiveRecord implements IdentityInterface
         return (new \yii\db\Query())->from('Registrado')
             ->where(['Usuario_ID' => $this->getId()])->exists();
     }
+
+    public function esSuperAdministrador(): bool
+    {
+        return (new \yii\db\Query())->from('Super_Administrador')
+            ->where(['Usuario_ID' => $this->getId()])->exists();
+    }
+
+    public function puedeAccederA4(): bool
+    {
+        return $this->esRegistrado() || $this->esSuperAdministrador();
+    }
 }
