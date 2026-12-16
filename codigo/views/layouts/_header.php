@@ -37,6 +37,16 @@ $items = [
         'visible' => $puedeAccederA4,
     ],
     [
+        'label' => 'Moderación',
+        'url' => ['/moderacion/index'],
+        'visible' => $usuario?->puedeModerar() ?? false,
+    ],
+    [
+        'label' => 'Catálogo',
+        'url' => ['/catalogo/index'],
+        'visible' => $usuario?->puedeGestionarCatalogo() ?? false,
+    ],
+    [
         'label' => 'Mi diario',
         'url' => ['/diario/index'],
         'visible' => $puedeAccederA4,

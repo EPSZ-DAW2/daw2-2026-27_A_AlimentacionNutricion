@@ -36,7 +36,10 @@ class ActividadFisicaController extends SeguimientoController
             ->addRule(['fecha', 'duracion', 'kcal'], 'required')
             ->addRule('fecha', 'date', ['format' => 'php:Y-m-d', 'strictDateFormat' => true])
             ->addRule('duracion', 'integer', ['min' => 1, 'max' => 2147483647])
-            ->addRule('kcal', 'match', ['pattern' => '/\A[0-9]{1,6}(?:[.,][0-9]{1,2})?\z/']);
+            ->addRule('kcal', 'match', [
+                'pattern' => '/^[0-9]{1,6}(?:[.,][0-9]{1,2})?$/',
+                'message' => 'Introduce hasta seis cifras enteras y dos decimales.',
+            ]);
 
         if ($formulario->load(Yii::$app->request->post()) && $formulario->validate()) {
             $actividad->guardar($formulario->fecha, (int) $formulario->duracion, str_replace(',', '.', $formulario->kcal));
