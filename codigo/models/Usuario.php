@@ -61,6 +61,28 @@ class Usuario extends ActiveRecord implements IdentityInterface
             ->where(['Usuario_ID' => $this->getId()])->exists();
     }
 
+    public function esModerador(): bool
+    {
+        return (new \yii\db\Query())->from('Moderador')
+            ->where(['Usuario_ID' => $this->getId()])->exists();
+    }
+
+    public function esNutricionista(): bool
+    {
+        return (new \yii\db\Query())->from('Nutricionista')
+            ->where(['Usuario_ID' => $this->getId()])->exists();
+    }
+
+    public function puedeModerar(): bool
+    {
+        return $this->esModerador() || $this->esSuperAdministrador();
+    }
+
+    public function puedeGestionarCatalogo(): bool
+    {
+        return $this->esNutricionista() || $this->esSuperAdministrador();
+    }
+
     public function puedeAccederA4(): bool
     {
         return $this->esRegistrado() || $this->esSuperAdministrador();
