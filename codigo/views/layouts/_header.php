@@ -32,6 +32,11 @@ $items = [
         'active' => $controlador === 'alimento',
     ],
     [
+        'label' => 'Recetas',
+        'url' => ['/receta/index'],
+        'active' => $controlador === 'receta',
+    ],
+    [
         'label' => 'Comunidad',
         'url' => ['/comunidad/index'],
         'visible' => !$esInvitado,
