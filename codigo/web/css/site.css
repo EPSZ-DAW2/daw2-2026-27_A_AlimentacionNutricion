@@ -1021,6 +1021,23 @@ main > .container > .grid-view > .pagination {
     font-size: .94rem;
 }
 
+/* Notificaciones flash: aparecen al cargar y se desvanecen a los 5 s (ver js/flash.js) */
+.app-flash {
+    transition: opacity .35s ease, transform .35s ease;
+}
+
+.app-flash.app-flash-hide {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-flash {
+        transition: none;
+    }
+}
+
 .alert-success {
     --bs-alert-color: var(--app-success);
     --bs-alert-bg: var(--app-success-soft);

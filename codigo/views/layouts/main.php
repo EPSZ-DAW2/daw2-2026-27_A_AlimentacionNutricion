@@ -34,7 +34,7 @@ $pageTitle = ($this->title !== null && $this->title !== '' && $this->title !== Y
         <?php if (!empty($this->params['breadcrumbs'])): ?>
             <?= Breadcrumbs::widget(['links' => $this->params['breadcrumbs']]) ?>
         <?php endif ?>
-        <?= Alert::widget() ?>
+        <?= Alert::widget(['options' => ['class' => 'app-flash']]) ?>
         <?= $content ?>
     </div>
 </main>
