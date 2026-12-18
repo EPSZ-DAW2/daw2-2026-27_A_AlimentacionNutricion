@@ -27,6 +27,11 @@ $items = [
         'active' => $ruta === 'site/index',
     ],
     [
+        'label' => 'Alimentos',
+        'url' => ['/alimento/index'],
+        'active' => $controlador === 'alimento',
+    ],
+    [
         'label' => 'Recetas',
         'url' => ['/receta/index'],
         'active' => $controlador === 'receta',
