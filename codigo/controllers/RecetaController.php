@@ -14,23 +14,31 @@ use yii\web\NotFoundHttpException;
 class RecetaController extends Controller
 {
     /**
-     * Listado de recetas, con filtro opcional por categoría.
-     * $categoria llega por la URL: ?r=receta/index&categoria=Arroz
+     * Listado de recetas, con filtro opcional por categoría por categoria y preferencia.
+     * Llegan por la URL: ?r=receta/index&categoria=Arroz&preferencia=1
      */
-    public function actionIndex(string $categoria = ''): string
+    public function actionIndex(string $categoria = '', ?int $preferencia = null): string
     {
         // Categorías que existen, sin repetir, para rellenar el desplegable.
         $categorias = (new Query())->select('Categoria')->distinct()
             ->from('Receta2')->orderBy('Categoria')->column();
-
+        // Preferencias para el segundo desplegable (id => nombre).
+        $preferencias = (new Query())->select('Nombre')->from('Preferencia')
+            ->indexBy('Preferencia_ID')->orderBy('Nombre')->column();
         // andFilterWhere ignora el filtro si $categoria está vacía.
         $consulta = (new Query())->from('Receta2')
             ->andFilterWhere(['Categoria' => $categoria])
             ->orderBy(['Titulo' => SORT_ASC, 'Receta_ID' => SORT_ASC]);
-
+        // Si hay preferencia, deja solo las recetas que la tienen en la tabla intermedia.
+        if ($preferencia !== null) {
+            $consulta->andWhere(['Receta_ID' => (new Query())->select('Receta_ID')
+                ->from('Receta_Preferencia')->where(['Preferencia_ID' => $preferencia])]);
+        }
         // Cada clave del array será una variable en views/receta/index.php.
         return $this->render('index', [
             'categoria' => $categoria,
+            'preferencia' => $preferencia,
+            'preferencias' => $preferencias,
             // Pares 'Arroz' => 'Arroz': valor que se envía y texto que se ve.
             'categorias' => array_combine($categorias, $categorias),
             // Ejecuta la consulta y reparte los resultados en páginas de 12.

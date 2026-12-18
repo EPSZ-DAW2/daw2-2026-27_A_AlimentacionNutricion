@@ -3,6 +3,8 @@
 /** @var yii\web\View $this */
 /** @var string $categoria Categoría elegida, o '' si no hay filtro */
 /** @var array $categorias Opciones del desplegable */
+/** @var int|null $preferencia Preferencia elegida, o null si no hay filtro */
+/** @var array $preferencias Opciones del desplegable (id => nombre) */
 /** @var yii\data\ActiveDataProvider $recetas */
 
 use yii\bootstrap5\LinkPager;
@@ -21,19 +23,27 @@ $resultados = $recetas->getModels();
 
 <?php // Filtro. Usa GET porque solo consulta: la categoría queda en la URL. ?>
 <?= Html::beginForm(['index'], 'get', ['class' => 'mb-4']) ?>
-    <?= Html::label('Categoría', 'filtro-categoria', ['class' => 'form-label']) ?>
-    <div class="row g-2">
-        <div class="col-12 col-sm-6">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-sm">
+            <?= Html::label('Categoría', 'filtro-categoria', ['class' => 'form-label']) ?>
             <?= Html::dropDownList('categoria', $categoria, $categorias, [
                 'id' => 'filtro-categoria',
                 'class' => 'form-select',
                 'prompt' => 'Todas las categorías',
             ]) ?>
         </div>
+        <div class="col-12 col-sm">
+            <?= Html::label('Preferencia', 'filtro-preferencia', ['class' => 'form-label']) ?>
+            <?= Html::dropDownList('preferencia', $preferencia, $preferencias, [
+                'id' => 'filtro-preferencia',
+                'class' => 'form-select',
+                'prompt' => 'Todas las preferencias',
+            ]) ?>
+        </div>
         <div class="col-auto">
             <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
-            <?php // Solo hace falta "Ver todas" cuando hay un filtro aplicado. ?>
-            <?php if ($categoria !== ''): ?>
+            <?php // Solo hace falta "Ver todas" cuando hay algún filtro aplicado. ?>
+            <?php if ($categoria !== '' || $preferencia !== null): ?>
                 <?= Html::a('Ver todas', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
             <?php endif; ?>
         </div>

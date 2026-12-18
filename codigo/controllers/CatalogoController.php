@@ -163,12 +163,19 @@ class CatalogoController extends Controller
                 ->where(['u.Activo' => 1])->indexBy('n.Usuario_ID')->orderBy('u.Username')->column() : null;
         $cantidades = $id === null ? [] : (new Query())->select('Cantidad_g')->from('Se_Cocina')
             ->where(['Receta_ID' => $id])->indexBy('Alimento_ID')->column();
-        $formulario = (new DynamicModel($datos + ['cantidades' => $cantidades, 'autor' => null]))
+        
+        // Todas las preferencias (id => nombre) y las que ya tiene esta receta.
+        $preferencias = (new Query())->select('Nombre')->from('Preferencia')
+            ->indexBy('Preferencia_ID')->orderBy('Nombre')->column();
+        $marcadas = $id === null ? [] : (new Query())->select('Preferencia_ID')
+            ->from('Receta_Preferencia')->where(['Receta_ID' => $id])->column();
+        $formulario = (new DynamicModel($datos + ['cantidades' => $cantidades, 'autor' => null, 'preferencias' => $marcadas]))
             ->addRule(['Titulo', 'Categoria', 'Instrucciones'], 'trim')
             ->addRule(['Titulo', 'Categoria', 'Instrucciones', 'cantidades'], 'required')
             ->addRule('Titulo', 'string', ['max' => 200])
             ->addRule('Categoria', 'string', ['max' => 100])
             ->addRule('Instrucciones', 'string', ['max' => 16000])
+            ->addRule('preferencias', 'each', ['rule' => ['in', 'range' => array_keys($preferencias)]])
             ->addRule('cantidades', function ($atributo) use ($alimentos) {
                 if (!is_array($this->cantidades)) {
                     $this->addError($atributo, 'Selecciona los ingredientes de la receta.');
@@ -204,6 +211,7 @@ class CatalogoController extends Controller
                     $receta = $id;
                     $bd->createCommand()->update('Receta2', $detalle, ['Receta_ID' => $receta])->execute();
                     $bd->createCommand()->delete('Se_Cocina', ['Receta_ID' => $receta])->execute();
+                    $bd->createCommand()->delete('Receta_Preferencia', ['Receta_ID' => $receta])->execute();
                 }
 
                 $ingredientes = [];
@@ -213,6 +221,15 @@ class CatalogoController extends Controller
                     }
                 }
                 $bd->createCommand()->batchInsert('Se_Cocina', ['Alimento_ID', 'Receta_ID', 'Cantidad_g'], $ingredientes)->execute();
+                
+                // Una fila por casilla marcada. Si no hay ninguna, llega '' y se usa [].
+                $filas = [];
+                foreach (array_unique(array_map('intval', $formulario->preferencias ?: [])) as $preferencia) {
+                    $filas[] = [$receta, $preferencia];
+                }
+                if ($filas) {
+                    $bd->createCommand()->batchInsert('Receta_Preferencia', ['Receta_ID', 'Preferencia_ID'], $filas)->execute();
+                }
             });
 
             Yii::$app->session->setFlash('success', 'Receta guardada.');
@@ -220,7 +237,7 @@ class CatalogoController extends Controller
         }
 
         return $this->render('receta', [
-            'formulario' => $formulario, 'id' => $id, 'alimentos' => $alimentos, 'autores' => $autores,
+            'formulario' => $formulario, 'id' => $id, 'alimentos' => $alimentos, 'autores' => $autores, 'preferencias' => $preferencias,
         ]);
     }
 
