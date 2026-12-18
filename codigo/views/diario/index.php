@@ -53,7 +53,8 @@ JS);
 <?= Html::submitButton('Ver día', ['class' => 'btn btn-outline-primary']) ?>
 <?= Html::endForm() ?>
 
-<table class="table table-bordered mb-3">
+<div class="table-responsive mb-3">
+<table class="table table-bordered">
     <thead>
         <tr><th>Consumo</th><th>Registrado</th><th>Meta</th><th>Progreso</th></tr>
     </thead>
@@ -73,6 +74,7 @@ JS);
         <?php endforeach; ?>
     </tbody>
 </table>
+</div>
 <?php if ($meta === null): ?>
     <p>No tienes una meta configurada para este día.</p>
 <?php endif; ?>
