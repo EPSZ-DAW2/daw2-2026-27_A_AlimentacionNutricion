@@ -56,7 +56,12 @@ class CatalogoController extends Controller
 
     public function actionAlimento(?int $id = null)
     {
+        $usuario = Yii::$app->user->identity;
+        $pideCodigo = $id === null && !Yii::$app->db->getTableSchema('Alimento')->columns['Alimento_ID']->autoIncrement;
         $campos = array_merge(['Nombre', 'Kcal_100g'], self::MACROS);
+        if ($pideCodigo) {
+            $campos[] = 'Alimento_ID';
+        }
         $datos = $id === null ? array_fill_keys($campos, '') :
             (new Query())->select($campos)->from('Alimento')->where(['Alimento_ID' => $id])->one();
         if ($datos === false) {
@@ -76,24 +81,70 @@ class CatalogoController extends Controller
                 }
             });
 
+        if ($pideCodigo) {
+            $formulario->addRule('Alimento_ID', 'integer', [
+                'integerPattern' => '/\A[1-9][0-9]{0,9}\z/', 'max' => 4294967295,
+                'message' => 'Introduce un código numérico positivo sin ceros iniciales.',
+            ]);
+        }
+
+        $nutricionistas = null;
+        if ($id !== null && $usuario->esSuperAdministrador()) {
+            $nutricionistas = (new Query())->select('u.Username')->from(['n' => 'Nutricionista'])
+                ->innerJoin(['u' => 'Usuario'], 'u.Usuario_ID = n.Usuario_ID')
+                ->where(['u.Activo' => 1])->indexBy('n.Usuario_ID')->orderBy('u.Username')->column();
+            $formulario->addRule('responsable', 'required')
+                ->addRule('responsable', 'in', ['range' => array_keys($nutricionistas)]);
+        }
+
         if ($formulario->load(Yii::$app->request->post()) && $formulario->validate()) {
-            $valores = $formulario->attributes;
+            $valores = array_intersect_key($formulario->attributes, $datos);
             foreach (array_merge(['Kcal_100g'], self::MACROS) as $campo) {
                 $valores[$campo] = str_replace(',', '.', $valores[$campo]);
             }
 
-            $comando = Yii::$app->db->createCommand();
             if ($id === null) {
-                $comando->insert('Alimento', $valores)->execute();
+                try {
+                    Yii::$app->db->createCommand()->insert('Alimento', $valores)->execute();
+                } catch (IntegrityException $error) {
+                    if (!$pideCodigo || (int) ($error->errorInfo[1] ?? 0) !== 1062) {
+                        throw $error;
+                    }
+                    $formulario->addError('Alimento_ID', 'Ya existe un alimento con este código.');
+                }
             } else {
-                $comando->update('Alimento', $valores, ['Alimento_ID' => $id])->execute();
+                $responsable = $nutricionistas === null ? $usuario->id : $formulario->responsable;
+                Yii::$app->db->transaction(function (Connection $bd) use ($id, $valores, $responsable) {
+                    $cambios = $bd->createCommand()->update('Alimento', $valores, ['Alimento_ID' => $id])->execute();
+                    if ($cambios > 0) {
+                        $bd->createCommand()->insert('Edita', [
+                            'Alimento_ID' => $id,
+                            'Nutricionista_ID' => $responsable,
+                        ])->execute();
+                    }
+                });
             }
 
-            Yii::$app->session->setFlash('success', 'Alimento guardado.');
-            return $this->redirect(['index']);
+            if (!$formulario->hasErrors()) {
+                Yii::$app->session->setFlash('success', 'Alimento guardado.');
+                return $this->redirect(['index']);
+            }
         }
 
-        return $this->render('alimento', ['formulario' => $formulario, 'id' => $id]);
+        $historial = $id === null ? null : new ActiveDataProvider([
+            'query' => (new Query())->select(['e.Fecha', 'u.Username'])
+                ->from(['e' => 'Edita'])
+                ->innerJoin(['u' => 'Usuario'], 'u.Usuario_ID = e.Nutricionista_ID')
+                ->where(['e.Alimento_ID' => $id])
+                ->orderBy(['e.Fecha' => SORT_DESC, 'e.Nutricionista_ID' => SORT_ASC]),
+            'sort' => false,
+            'pagination' => ['pageSize' => 10],
+        ]);
+
+        return $this->render('alimento', [
+            'formulario' => $formulario, 'id' => $id, 'pideCodigo' => $pideCodigo,
+            'nutricionistas' => $nutricionistas, 'historial' => $historial,
+        ]);
     }
 
     public function actionReceta(?int $id = null)
