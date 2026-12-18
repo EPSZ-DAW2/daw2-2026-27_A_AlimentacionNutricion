@@ -494,6 +494,44 @@ address {
     opacity: 1;
 }
 
+/* En pantallas de 1200 a 1399 px el contenedor mide 1140 px: compactamos la
+   barra para que el menú completo de administración quepa en una sola línea. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .app-navbar .navbar-brand.app-brand {
+        gap: .5rem;
+        margin-right: .6rem;
+    }
+
+    .app-brand-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .app-brand-title {
+        font-size: .88rem;
+    }
+
+    .app-brand-sub {
+        font-size: .62rem;
+        letter-spacing: .06em;
+    }
+
+    .app-navbar .navbar-nav .nav-link {
+        padding-left: .36rem;
+        padding-right: .36rem;
+        font-size: .86rem;
+    }
+
+    .app-nav-right {
+        gap: .6rem;
+        margin-left: .5rem;
+    }
+
+    .user-chip {
+        gap: .5rem;
+    }
+}
+
 @media (max-width: 1199.98px) {
     .app-navbar .navbar-collapse {
         margin-top: .7rem;

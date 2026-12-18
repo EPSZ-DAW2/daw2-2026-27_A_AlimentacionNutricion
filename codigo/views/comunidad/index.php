@@ -66,7 +66,7 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
     <header class="page-head">
         <div class="page-head-main">
             <p class="page-eyebrow">Comunidad</p>
-            <h1>Comunidad y soporte</h1>
+            <h1>Comunidad</h1>
             <p class="page-sub">
                 Consejos, experiencias e ideas para comer mejor, compartidas por la comunidad.
                 Todo el contenido se revisa antes de publicarse.
