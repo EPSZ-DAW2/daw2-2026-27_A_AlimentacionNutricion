@@ -2,117 +2,97 @@
 
 /** @var yii\web\View $this */
 /** @var yii\bootstrap5\ActiveForm $form */
-
 /** @var app\models\LoginForm $model */
 
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
+use yii\helpers\Url;
 
-$this->title = 'Login to your account';
-$this->params['breadcrumbs'][] = $this->title;
-$this->params['meta_description'] = 'Log in to access your Yii2 application account.';
-$this->params['meta_keywords'] = 'yii, yii2, login, sign in, authentication';
-$htmlIcon = <<<HTML
-{label}<div class="input-group"><span class="input-group-text" aria-hidden="true">%s</span>{input}</div>{error}{hint}
-HTML;
-$labelOptions = ['class' => 'form-label fw-semibold small'];
+$this->title = 'Iniciar sesión';
+$this->params['meta_description'] = 'Accede a tu cuenta para registrar tus comidas, seguir tus metas y participar en la comunidad.';
 ?>
-<div class="site-login d-flex align-items-center justify-content-center py-5">
-    <div class="card border-0 overflow-hidden login-split-card">
-        <div class="row g-0">
+<div class="site-login auth-wrap">
+    <div class="auth-card">
+        <aside class="auth-visual">
+            <div>
+                <?= Html::img(Url::to('@web/logo_2.png'), [
+                    'class' => 'auth-visual-logo',
+                    'alt' => '',
+                    'width' => 78,
+                    'height' => 78,
+                ]) ?>
+            </div>
+            <div>
+                <p class="auth-visual-eyebrow">Control de Alimentación y Nutrición</p>
+                <h2>Hola de nuevo</h2>
+                <p>Entra para registrar tus comidas, seguir tus metas y compartir en la comunidad.</p>
+            </div>
+            <ul class="auth-visual-puntos">
+                <li><span class="auth-check" aria-hidden="true">&#10003;</span> Tu diario de comidas, agua y actividad</li>
+                <li><span class="auth-check" aria-hidden="true">&#10003;</span> Resúmenes semanales y mensuales</li>
+                <li><span class="auth-check" aria-hidden="true">&#10003;</span> Recetas y comunidad moderada</li>
+            </ul>
+        </aside>
 
-            <!-- Brand panel -->
-            <div class="col-md-5 d-none d-md-flex login-brand-panel text-white">
-                <div class="d-flex flex-column justify-content-between p-4 p-lg-5 w-100">
-                    <div>
-                        <?= Html::img(
-                            Yii::getAlias('@web/images/yii3_full_white_for_dark.svg'),
-                            [
-                                'alt' => 'Yii Framework',
-                                'class' => 'mb-4',
-                                'height' => 40,
-                            ],
-                        ) ?>
-                    </div>
-                    <div>
-                        <h2 class="fw-bold mb-3 login-brand-title">
-                            Welcome<br>Back
-                        </h2>
-                        <p class="opacity-75 mb-0 login-brand-text">
-                            Log in to access your Yii2 application and manage your account.
-                        </p>
-                    </div>
-                </div>
+        <div class="auth-form">
+            <div class="auth-mobile-brand">
+                <?= Html::img(Url::to('@web/logo_2.png'), [
+                    'class' => 'app-brand-logo',
+                    'alt' => '',
+                    'width' => 38,
+                    'height' => 38,
+                ]) ?>
+                <span class="app-brand-text">
+                    <span class="app-brand-title">Control de Alimentación</span>
+                    <span class="app-brand-sub">y Nutrición</span>
+                </span>
             </div>
 
-            <!-- Form panel -->
-            <div class="col-md-7">
-                <div class="p-4 p-lg-5">
-                    <div class="text-center mb-4">
-                        <!-- Mobile-only logo -->
-                        <div class="d-md-none mb-3">
-                            <?= Html::img(
-                                Yii::getAlias('@web/images/yii3_full_black_for_light.svg'),
-                                [
-                                    'alt' => 'Yii Framework',
-                                    'class' => 'login-mobile-logo',
-                                    'height' => 36,
-                                ],
-                            ) ?>
-                        </div>
-                        <h1 class="h3 fw-bold mb-1"><?= Html::encode($this->title) ?></h1>
-                        <p class="text-body-secondary small">Enter your credentials to continue</p>
-                    </div>
+            <h1 class="auth-title">Inicia sesión</h1>
+            <p class="auth-subtitle">Accede con tu cuenta para continuar.</p>
 
-                    <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
+            <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
 
-                    <div class="mb-3">
-                        <?= $form->field($model, 'username', [
-                            'options' => ['class' => 'mb-0'],
-                            'template' => sprintf($htmlIcon, '&#128100;'),
-                            'inputOptions' => [
-                                'class' => 'form-control',
-                                'placeholder' => 'username',
-                                'autofocus' => true,
-                            ],
-                        ])->textInput()->label('Your Username', $labelOptions) ?>
-                    </div>
-
-                    <div class="mb-3">
-                        <?= $form->field($model, 'password', [
-                            'options' => ['class' => 'mb-0'],
-                            'template' => sprintf($htmlIcon, '&#128274;'),
-                            'inputOptions' => [
-                                'class' => 'form-control',
-                                'placeholder' => 'Password',
-                            ],
-                        ])->passwordInput()->label('Your Password', $labelOptions) ?>
-                    </div>
-
-                    <div class="mb-4">
-                        <?= $form->field($model, 'rememberMe')->checkbox() ?>
-                    </div>
-
-                    <div class="d-grid">
-                        <?= Html::submitButton(
-                            'Login',
-                            [
-                                'class' => 'btn login-btn btn-lg rounded-3 text-white',
-                                'name' => 'login-button',
-                            ],
-                        ) ?>
-                    </div>
-
-                    <?php ActiveForm::end(); ?>
-
-                    <div class="text-body-secondary text-center mt-3 small">
-                        You may login with <strong>admin/admin</strong> or <strong>demo/demo</strong>.<br>
-                        To modify the username/password, check <code>app\models\User::$users</code>.
-                    </div>
-
-                </div>
+            <div class="mb-3">
+                <?= $form->field($model, 'username', [
+                    'options' => ['class' => 'mb-0'],
+                    'inputOptions' => [
+                        'class' => 'form-control',
+                        'placeholder' => 'Tu nombre de usuario',
+                        'autofocus' => true,
+                        'autocomplete' => 'username',
+                    ],
+                ])->textInput()->label('Usuario', ['class' => 'form-label']) ?>
             </div>
 
+            <div class="mb-3">
+                <?= $form->field($model, 'password', [
+                    'options' => ['class' => 'mb-0'],
+                    'inputOptions' => [
+                        'class' => 'form-control',
+                        'placeholder' => 'Tu contraseña',
+                        'autocomplete' => 'current-password',
+                    ],
+                ])->passwordInput()->label('Contraseña', ['class' => 'form-label']) ?>
+            </div>
+
+            <div class="mb-4">
+                <?= $form->field($model, 'rememberMe')->checkbox()->label('Mantener la sesión iniciada') ?>
+            </div>
+
+            <div class="d-grid">
+                <?= Html::submitButton('Entrar', [
+                    'class' => 'btn btn-primary btn-lg rounded-3',
+                    'name' => 'login-button',
+                ]) ?>
+            </div>
+
+            <?php ActiveForm::end(); ?>
+
+            <p class="auth-help">
+                ¿No puedes acceder a tu cuenta?
+                <?= Html::a('Escríbenos', ['/site/contact']) ?>.
+            </p>
         </div>
     </div>
 </div>

@@ -10,24 +10,44 @@ declare(strict_types=1);
 use yii\helpers\Html;
 use yii\web\HttpException;
 
-$this->title = $name;
 $statusCode = $exception instanceof HttpException ? $exception->statusCode : 500;
+$titulos = [
+    400 => 'Solicitud incorrecta',
+    401 => 'Necesitas iniciar sesión',
+    403 => 'Acceso no permitido',
+    404 => 'Página no encontrada',
+    405 => 'Método no permitido',
+    500 => 'Error interno del servidor',
+];
+$nombre = trim((string) $name);
+$titulo = $titulos[$statusCode] ?? ($nombre !== '' ? $nombre : 'Ha ocurrido un error');
+
+$detalle = trim((string) $message);
+$mostrarDetalle = $detalle !== ''
+    && mb_strtolower($detalle) !== mb_strtolower($titulo)
+    && mb_strtolower($detalle) !== mb_strtolower($nombre)
+    && !str_contains(mb_strtolower($detalle), 'not found');
+
+$this->title = $titulo;
 ?>
-<div class="site-error d-flex align-items-center justify-content-center text-center">
-    <div class="site-error-content mx-auto">
-        <h1 class="display-1 fw-bold text-body-secondary mb-0"><?= Html::encode($statusCode) ?></h1>
+<div class="site-error">
+    <div class="error-wrap">
+        <p class="error-code" aria-hidden="true"><?= Html::encode((string) $statusCode) ?></p>
 
-        <h2 class="display-6 fw-semibold mb-3"><?= Html::encode($message) ?></h2>
+        <h1><?= Html::encode($titulo) ?></h1>
 
-        <p class="text-body-secondary mb-4">
-            The above error occurred while the Web server was processing your request.
-            Please contact us if you think this is a server error. Thank you.
+        <?php if ($mostrarDetalle): ?>
+            <p class="error-code-detalle"><?= Html::encode($detalle) ?></p>
+        <?php endif; ?>
+
+        <p>
+            No hemos podido mostrar esta página. Comprueba que la dirección es correcta o vuelve al inicio
+            para seguir navegando. Si crees que se trata de un error del servidor, escríbenos y lo revisamos.
         </p>
 
-        <?= Html::a(
-            'Go to Homepage',
-            Yii::$app->homeUrl,
-            ['class' => 'btn btn-outline-primary btn-lg'],
-        ) ?>
+        <div class="error-acciones">
+            <?= Html::a('Volver al inicio', Yii::$app->homeUrl, ['class' => 'btn btn-primary btn-lg']) ?>
+            <?= Html::a('Contacto', ['/site/contact'], ['class' => 'btn btn-outline-secondary btn-lg']) ?>
+        </div>
     </div>
 </div>

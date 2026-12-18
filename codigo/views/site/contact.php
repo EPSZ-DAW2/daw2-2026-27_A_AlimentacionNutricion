@@ -7,157 +7,147 @@
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
 use yii\captcha\Captcha;
+use yii\helpers\Url;
 
-$this->title = 'Contact us';
-$this->params['breadcrumbs'][] = $this->title;
-$this->params['meta_description'] = 'Get in touch with us. Send us a message using the contact form.';
-$this->params['meta_keywords'] = 'yii, yii2, contact, support, feedback';
-$htmlIcon = <<<HTML
-{label}<div class="input-group"><span class="input-group-text" aria-hidden="true">%s</span>{input}</div>{error}{hint}
-HTML;
-$labelOptions = ['class' => 'form-label fw-semibold small'];
+$this->title = 'Contacto';
+$this->params['meta_description'] = '¿Tienes alguna duda o sugerencia? Escríbenos y te responderemos lo antes posible.';
+
+$enviado = Yii::$app->session->getFlash('success') !== null;
 ?>
-<?php if (Yii::$app->session->hasFlash('success')): ?>
+<?php if ($enviado): ?>
 
-<div class="site-contact-success d-flex align-items-center justify-content-center text-center">
-    <div class="site-contact-success-content mx-auto">
-        <h1 class="display-6 fw-semibold mb-3">Message sent</h1>
-
-        <?php if (YII_DEBUG && Yii::$app->mailer->useFileTransport): ?>
-            <p class="text-body-tertiary small mb-4">
-                Development mode: email saved under
-                <code><?= Yii::getAlias(Yii::$app->mailer->fileTransportPath) ?></code>
-            </p>
-        <?php endif; ?>
-
-        <?= Html::a(
-            'Send another message',
-            ['contact'],
-            ['class' => 'btn btn-outline-primary btn-lg'],
-        ) ?>
+<section class="site-contact-success">
+    <div class="auth-success">
+        <div class="auth-success-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h1>Mensaje enviado</h1>
+        <p>Gracias por escribirnos. Te responderemos lo antes posible.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <?= Html::a('Enviar otro mensaje', ['contact'], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Volver al inicio', ['/site/index'], ['class' => 'btn btn-outline-secondary']) ?>
+        </div>
     </div>
-</div>
+</section>
 
 <?php else: ?>
 
-<div class="site-contact d-flex align-items-center justify-content-center py-5">
-    <div class="card border-0 overflow-hidden login-split-card login-split-card-wide">
-        <div class="row g-0">
+<div class="site-contact auth-wrap">
+    <div class="auth-card auth-card--wide">
+        <aside class="auth-visual">
+            <div>
+                <?= Html::img(Url::to('@web/logo_2.png'), [
+                    'class' => 'auth-visual-logo',
+                    'alt' => '',
+                    'width' => 78,
+                    'height' => 78,
+                ]) ?>
+            </div>
+            <div>
+                <p class="auth-visual-eyebrow">Contacto</p>
+                <h2>Hablemos</h2>
+                <p>¿Una duda sobre tu diario, una receta o tu cuenta? Cuéntanoslo y te ayudamos.</p>
+            </div>
+            <ul class="auth-visual-puntos">
+                <li><span class="auth-check" aria-hidden="true">&#10003;</span> Dudas sobre el funcionamiento de la aplicación</li>
+                <li><span class="auth-check" aria-hidden="true">&#10003;</span> Sugerencias de recetas o contenidos</li>
+                <li><span class="auth-check" aria-hidden="true">&#10003;</span> Incidencias con tu cuenta o tus publicaciones</li>
+            </ul>
+        </aside>
 
-            <!-- Brand panel -->
-            <div class="col-md-4 d-none d-md-flex login-brand-panel text-white">
-                <div class="d-flex flex-column justify-content-between p-4 p-lg-5 w-100">
-                    <div>
-                        <?= Html::img(
-                            Yii::getAlias('@web/images/yii3_full_white_for_dark.svg'),
-                            [
-                                'alt' => 'Yii Framework',
-                                'class' => 'mb-4',
-                                'height' => 40,
-                            ],
-                        ) ?>
-                    </div>
-                    <div>
-                        <h2 class="fw-bold mb-3 login-brand-title">
-                            Get In<br>Touch
-                        </h2>
-                        <p class="opacity-75 mb-0 login-brand-text">
-                            Have a question or business inquiry? We would love to hear from you.
-                        </p>
-                    </div>
+        <div class="auth-form">
+            <div class="auth-mobile-brand">
+                <?= Html::img(Url::to('@web/logo_2.png'), [
+                    'class' => 'app-brand-logo',
+                    'alt' => '',
+                    'width' => 38,
+                    'height' => 38,
+                ]) ?>
+                <span class="app-brand-text">
+                    <span class="app-brand-title">Control de Alimentación</span>
+                    <span class="app-brand-sub">y Nutrición</span>
+                </span>
+            </div>
+
+            <h1 class="auth-title">Escríbenos</h1>
+            <p class="auth-subtitle">Rellena el formulario y te responderemos lo antes posible.</p>
+
+            <?php $form = ActiveForm::begin(['id' => 'contact-form']); ?>
+
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <?= $form->field($model, 'name', [
+                        'options' => ['class' => 'mb-0'],
+                        'inputOptions' => [
+                            'class' => 'form-control',
+                            'placeholder' => '¿Cómo te llamas?',
+                            'autofocus' => true,
+                            'autocomplete' => 'name',
+                        ],
+                    ])->textInput()->label('Nombre', ['class' => 'form-label']) ?>
+                </div>
+
+                <div class="col-sm-6 mb-3">
+                    <?= $form->field($model, 'email', [
+                        'options' => ['class' => 'mb-0'],
+                        'inputOptions' => [
+                            'class' => 'form-control',
+                            'placeholder' => 'tucorreo@ejemplo.com',
+                            'autocomplete' => 'email',
+                        ],
+                    ])->textInput()->label('Correo electrónico', ['class' => 'form-label']) ?>
                 </div>
             </div>
 
-            <!-- Form panel -->
-            <div class="col-md-8">
-                <div class="p-4 p-lg-5">
-                    <div class="text-center mb-4">
-                        <div class="d-md-none mb-3">
-                            <?= Html::img(
-                                Yii::getAlias('@web/images/yii3_full_black_for_light.svg'),
-                                [
-                                    'alt' => 'Yii Framework',
-                                    'class' => 'login-mobile-logo',
-                                    'height' => 36,
-                                ],
-                            ) ?>
-                        </div>
-                        <h1 class="h3 fw-bold mb-1"><?= Html::encode($this->title) ?></h1>
-                        <p class="text-body-secondary small">Fill out the form below and we will get back to you</p>
-                    </div>
-
-                    <?php $form = ActiveForm::begin(['id' => 'contact-form']); ?>
-
-                    <div class="row">
-                        <div class="col-sm-6 mb-3">
-                            <?= $form->field($model, 'name', [
-                                'options' => ['class' => 'mb-0'],
-                                'template' => sprintf($htmlIcon, '&#128100;'),
-                                'inputOptions' => [
-                                    'class' => 'form-control',
-                                    'placeholder' => 'Name',
-                                    'autofocus' => true,
-                                ],
-                            ])->label('Your Name', $labelOptions) ?>
-                        </div>
-
-                        <div class="col-sm-6 mb-3">
-                            <?= $form->field($model, 'email', [
-                                'options' => ['class' => 'mb-0'],
-                                'template' => sprintf($htmlIcon, '&#9993;'),
-                                'inputOptions' => [
-                                    'class' => 'form-control',
-                                    'placeholder' => 'email@example.com',
-                                ],
-                            ])->label('Your Email', $labelOptions) ?>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <?= $form->field($model, 'subject', [
-                            'options' => ['class' => 'mb-0'],
-                            'template' => sprintf($htmlIcon, '&#128172;'),
-                            'inputOptions' => [
-                                'class' => 'form-control',
-                                'placeholder' => 'Subject',
-                            ],
-                        ])->label('Subject', $labelOptions) ?>
-                    </div>
-
-                    <div class="mb-3">
-                        <?= $form->field($model, 'body', [
-                            'options' => ['class' => 'mb-0'],
-                            'template' => '{label}{input}{error}{hint}',
-                            'inputOptions' => [
-                                'class' => 'form-control',
-                                'placeholder' => 'Your message...',
-                            ],
-                        ])->textarea()->label('Message', $labelOptions) ?>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-3 flex-wrap">
-                        <?= $form->field($model, 'verifyCode', [
-                            'enableLabel' => false,
-                            'options' => ['class' => ''],
-                            'inputOptions' => ['aria-label' => 'Verification code'],
-                        ])->widget(Captcha::class, [
-                            'template' => '<div class="d-flex align-items-center gap-2">{image}{input}</div>',
-                        ]) ?>
-
-                        <?= Html::submitButton(
-                            'Submit',
-                            [
-                                'class' => 'btn login-btn text-white px-4 ms-auto',
-                                'name' => 'contact-button',
-                            ],
-                        ) ?>
-                    </div>
-
-                    <?php ActiveForm::end(); ?>
-
-                </div>
+            <div class="mb-3">
+                <?= $form->field($model, 'subject', [
+                    'options' => ['class' => 'mb-0'],
+                    'inputOptions' => [
+                        'class' => 'form-control',
+                        'placeholder' => '¿Sobre qué nos escribes?',
+                    ],
+                ])->textInput()->label('Asunto', ['class' => 'form-label']) ?>
             </div>
 
+            <div class="mb-3">
+                <?= $form->field($model, 'body', [
+                    'options' => ['class' => 'mb-0'],
+                    'inputOptions' => [
+                        'class' => 'form-control',
+                        'placeholder' => 'Cuéntanos con detalle...',
+                        'rows' => 5,
+                    ],
+                ])->textarea()->label('Mensaje', ['class' => 'form-label']) ?>
+            </div>
+
+            <div class="mb-1">
+                <label class="form-label" for="contactform-verifycode">Código de verificación</label>
+                <?= $form->field($model, 'verifyCode', [
+                    'enableLabel' => false,
+                    'options' => ['class' => 'mb-0'],
+                    'inputOptions' => [
+                        'class' => 'form-control',
+                        'placeholder' => 'Escribe el código de la imagen',
+                        'aria-label' => 'Código de verificación',
+                        'autocomplete' => 'off',
+                    ],
+                ])->widget(Captcha::class, [
+                    'template' => '<div class="auth-captcha">{image}{input}</div>',
+                    'imageOptions' => [
+                        'alt' => 'Código de verificación',
+                        'title' => 'Pulsa para cambiar la imagen',
+                    ],
+                ]) ?>
+            </div>
+
+            <div class="d-grid mt-4">
+                <?= Html::submitButton('Enviar mensaje', [
+                    'class' => 'btn btn-primary btn-lg rounded-3',
+                    'name' => 'contact-button',
+                ]) ?>
+            </div>
+
+            <?php ActiveForm::end(); ?>
         </div>
     </div>
 </div>
