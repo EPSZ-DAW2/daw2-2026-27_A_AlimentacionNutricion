@@ -53,7 +53,8 @@ JS);
 <?= Html::submitButton('Ver día', ['class' => 'btn btn-outline-primary']) ?>
 <?= Html::endForm() ?>
 
-<table class="table table-bordered mb-3">
+<div class="table-responsive mb-3">
+<table class="table table-bordered">
     <thead>
         <tr><th>Consumo</th><th>Registrado</th><th>Meta</th><th>Progreso</th></tr>
     </thead>
@@ -73,6 +74,7 @@ JS);
         <?php endforeach; ?>
     </tbody>
 </table>
+</div>
 <?php if ($meta === null): ?>
     <p>No tienes una meta configurada para este día.</p>
 <?php endif; ?>
@@ -117,7 +119,7 @@ JS);
 <?= $form->field($agua, 'cantidad')->input('number', ['name' => 'Agua[cantidad]', 'id' => 'agua-cantidad', 'min' => 1])->label('Cantidad (ml)') ?>
 <?= Html::submitButton('Registrar agua', ['class' => 'btn btn-primary']) ?>
 <?php ActiveForm::end(); ?>
-<ul>
+<ul class="lista-registros">
     <?php foreach ($tomas as $toma): ?>
         <li><?= Html::encode($toma['Fecha'] . ' · ' . $toma['Cantidad'] . ' ml') ?></li>
     <?php endforeach; ?>
@@ -129,7 +131,7 @@ JS);
 <?= $form->field($recordatorio, 'hora')->input('time', ['name' => 'Recordatorio[hora]', 'id' => 'recordatorio-hora']) ?>
 <?= Html::submitButton('Crear recordatorio', ['class' => 'btn btn-primary']) ?>
 <?php ActiveForm::end(); ?>
-<ul>
+<ul class="lista-registros">
     <?php foreach ($avisos as $aviso): ?>
         <li>
             <?= Html::encode($aviso['Tipo'] . ' · ' . substr($aviso['Hora'], 0, 5)) ?>

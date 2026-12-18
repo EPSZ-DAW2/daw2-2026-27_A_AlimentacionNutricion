@@ -150,7 +150,7 @@ class SiteController extends Controller
         if ($contact) {
             Yii::$app->session->setFlash(
                 'success',
-                'Thank you for contacting us. We will respond to you as soon as possible.',
+                'Gracias por tu mensaje. Te responderemos lo antes posible.',
             );
 
             return $this->refresh();

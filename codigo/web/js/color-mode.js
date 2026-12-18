@@ -24,8 +24,9 @@
         toggle.textContent = theme === 'dark' ? '\u2600' : '\uD83C\uDF19'
         toggle.setAttribute(
             'aria-label',
-            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
         )
+        toggle.setAttribute('title', theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro')
     }
 
     setTheme(getPreferredTheme())
