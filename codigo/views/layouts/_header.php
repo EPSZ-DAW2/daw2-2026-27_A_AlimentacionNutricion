@@ -27,6 +27,11 @@ $items = [
         'active' => $ruta === 'site/index',
     ],
     [
+        'label' => 'Recetas',
+        'url' => ['/receta/index'],
+        'active' => $controlador === 'receta',
+    ],
+    [
         'label' => 'Comunidad',
         'url' => ['/comunidad/index'],
         'visible' => !$esInvitado,
