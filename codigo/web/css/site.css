@@ -958,7 +958,7 @@ main > .container .table.mb-3 {
 /* GridView que no va dentro de .table-responsive (p. ej. la tabla de comidas del diario) */
 main > .container > .grid-view {
     overflow-x: auto;
-    margin-bottom: 1rem;
+    margin: 1.15rem 0 1.6rem;
     border: 1px solid var(--app-border);
     border-radius: var(--app-radius);
     background: var(--app-surface);
