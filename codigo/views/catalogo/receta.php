@@ -13,6 +13,9 @@ $this->title = $id === null ? 'Añadir receta' : 'Editar receta';
 <?php if ($autores !== null): ?>
     <?= $form->field($formulario, 'autor')->dropDownList($autores, ['prompt' => 'Selecciona un nutricionista'])->label('Nutricionista') ?>
 <?php endif; ?>
+
+<?php // Una casilla por preferencia. Las que ya tiene la receta salen marcadas. ?>
+<?= $form->field($formulario, 'preferencias')->checkboxList($preferencias)->label('Preferencias que cumple') ?>
 <fieldset class="mb-3">
     <legend>Ingredientes</legend>
     <?= Html::error($formulario, 'cantidades', ['class' => 'text-danger']) ?>
