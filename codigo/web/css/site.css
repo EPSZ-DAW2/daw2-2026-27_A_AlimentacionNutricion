@@ -353,12 +353,18 @@ address {
 .app-nav-right {
     display: flex;
     align-items: center;
-    gap: .5rem;
+    gap: .85rem;
+    margin-left: 1rem;
 }
 
 .app-nav-right .navbar-nav {
     flex-direction: row;
     align-items: center;
+}
+
+.app-nav-right .navbar-nav .nav-link {
+    padding-right: .35rem;
+    padding-left: .35rem;
 }
 
 .theme-toggle {
@@ -399,8 +405,12 @@ address {
 .user-chip {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    max-width: 11rem;
+    gap: .7rem;
+    max-width: 12rem;
+}
+
+.user-chip .avatar {
+    margin-right: .1rem;
 }
 
 .user-chip-name {
@@ -2495,6 +2505,39 @@ main > .container > .grid-view > .pagination {
     flex-wrap: wrap;
     gap: .6rem;
     margin-top: 1.35rem;
+}
+
+/* Listas de tomas de agua y recordatorios del diario */
+.lista-registros {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin: 1.1rem 0 1.9rem;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-registros li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .5rem 1rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-sm);
+    background: var(--app-surface);
+    color: var(--app-text);
+    font-size: .92rem;
+    line-height: 1.45;
+}
+
+.lista-registros li form {
+    margin: 0;
+}
+
+.lista-registros li .btn {
+    flex: 0 0 auto;
 }
 
 /* --------------------------------------------------------------------------

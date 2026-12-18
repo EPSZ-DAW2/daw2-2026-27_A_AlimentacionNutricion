@@ -106,8 +106,10 @@ if (!$esInvitado) {
         'encodeLabels' => false,
         'items' => [
             [
-                'label' => '<span class="avatar avatar-sm">' . Html::encode($inicial) . '</span>'
-                    . '<span class="user-chip-name">' . Html::encode($nombreUsuario) . '</span>',
+                'label' => '<span class="user-chip">'
+                    . '<span class="avatar avatar-sm">' . Html::encode($inicial) . '</span>'
+                    . '<span class="user-chip-name">' . Html::encode($nombreUsuario) . '</span>'
+                    . '</span>',
                 'encode' => false,
                 'linkOptions' => ['aria-label' => 'Menú de usuario'],
                 'dropdownOptions' => ['class' => 'dropdown-menu dropdown-menu-end'],
