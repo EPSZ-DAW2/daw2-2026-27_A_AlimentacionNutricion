@@ -88,10 +88,20 @@ class RecetaController extends Controller
             $totales[$medida] = array_sum(array_column($ingredientes, $medida));
         }
 
+        // Regla de tres: total de la receta * 100 / gramos totales.
+        $gramos = array_sum(array_column($ingredientes, 'Cantidad_g'));
+        $por100 = [];
+        foreach ($totales as $medida => $total) {
+            $por100[$medida] = $gramos > 0 ? $total * 100 / $gramos : 0;
+        }
+
+
         return $this->render('ver', [
             'receta' => $receta,
             'ingredientes' => $ingredientes,
             'totales' => $totales,
+            'gramos' => $gramos,
+            'por100' => $por100,
         ]);
     }
 }
