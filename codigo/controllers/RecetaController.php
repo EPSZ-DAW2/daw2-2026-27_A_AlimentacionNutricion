@@ -14,11 +14,13 @@ use yii\web\NotFoundHttpException;
 class RecetaController extends Controller
 {
     /**
-     * Listado de recetas, con filtro opcional por categoría por categoria y preferencia.
+     * Listado de recetas, con filtro opcional por categoría por categoría y preferencia.
      * Llegan por la URL: ?r=receta/index&categoria=Arroz&preferencia=1
      */
-    public function actionIndex(string $categoria = '', ?int $preferencia = null): string
+    public function actionIndex(string $q = '', string $categoria = '', ?int $preferencia = null): string
     {
+        // Quita los espacios del principio y del final de lo que se busca.
+        $q = trim($q);
         // Categorías que existen, sin repetir, para rellenar el desplegable.
         $categorias = (new Query())->select('Categoria')->distinct()
             ->from('Receta2')->orderBy('Categoria')->column();
@@ -27,6 +29,7 @@ class RecetaController extends Controller
             ->indexBy('Preferencia_ID')->orderBy('Nombre')->column();
         // andFilterWhere ignora el filtro si $categoria está vacía.
         $consulta = (new Query())->from('Receta2')
+            ->andFilterWhere(['like', 'Titulo', $q])
             ->andFilterWhere(['Categoria' => $categoria])
             ->orderBy(['Titulo' => SORT_ASC, 'Receta_ID' => SORT_ASC]);
         // Si hay preferencia, deja solo las recetas que la tienen en la tabla intermedia.
@@ -36,6 +39,7 @@ class RecetaController extends Controller
         }
         // Cada clave del array será una variable en views/receta/index.php.
         return $this->render('index', [
+            'q' => $q,
             'categoria' => $categoria,
             'preferencia' => $preferencia,
             'preferencias' => $preferencias,
