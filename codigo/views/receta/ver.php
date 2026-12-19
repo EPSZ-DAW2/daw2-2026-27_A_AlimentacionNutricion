@@ -4,6 +4,8 @@
 /** @var array $receta */
 /** @var array $ingredientes */
 /** @var array $totales Suma de kcal y macros de toda la receta */
+/** @var float $gramos Peso total de los ingredientes */
+/** @var array $por100 Kcal y macros por cada 100 g de receta */
 
 use yii\helpers\Html;
 
@@ -15,7 +17,7 @@ $numero = static fn ($valor): string => number_format((float) $valor, 2, ',', '.
     <div class="page-head-main">
         <span class="page-eyebrow"><?= Html::encode($receta['Categoria']) ?></span>
         <h1 class="text-break"><?= Html::encode($receta['Titulo']) ?></h1>
-        <p class="page-sub"><?= $numero($totales['kcal']) ?> kcal en total</p>
+        <p class="page-sub"><?= $numero($totales['kcal']) ?> kcal en total · <?= $numero($por100['kcal']) ?> kcal por 100 g</p>
     </div>
     <?= Html::a('Volver a recetas', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 </div>
@@ -47,11 +49,20 @@ $numero = static fn ($valor): string => number_format((float) $valor, 2, ',', '.
         </tbody>
         <tfoot>
             <tr>
-                <th scope="row" colspan="2">Total de la receta</th>
+                <th scope="row">Total de la receta</th>
+                <td class="text-end"><?= $numero($gramos) ?> g</td>
                 <td class="text-end"><?= $numero($totales['kcal']) ?> kcal</td>
                 <td class="text-end"><?= $numero($totales['proteina']) ?> g</td>
                 <td class="text-end"><?= $numero($totales['carbohidratos']) ?> g</td>
                 <td class="text-end"><?= $numero($totales['grasas']) ?> g</td>
+            </tr>
+            <tr>
+                <th scope="row">Por cada 100 g</th>
+                <td class="text-end">100,00 g</td>
+                <td class="text-end"><?= $numero($por100['kcal']) ?> kcal</td>
+                <td class="text-end"><?= $numero($por100['proteina']) ?> g</td>
+                <td class="text-end"><?= $numero($por100['carbohidratos']) ?> g</td>
+                <td class="text-end"><?= $numero($por100['grasas']) ?> g</td>
             </tr>
         </tfoot>
     </table>

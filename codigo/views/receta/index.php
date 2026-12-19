@@ -1,6 +1,7 @@
 <?php
 
 /** @var yii\web\View $this */
+/** @var string $q Texto buscado en el título, o '' si no se busca */
 /** @var string $categoria Categoría elegida, o '' si no hay filtro */
 /** @var array $categorias Opciones del desplegable */
 /** @var int|null $preferencia Preferencia elegida, o null si no hay filtro */
@@ -24,6 +25,15 @@ $resultados = $recetas->getModels();
 <?php // Filtro. Usa GET porque solo consulta: la categoría queda en la URL. ?>
 <?= Html::beginForm(['index'], 'get', ['class' => 'mb-4']) ?>
     <div class="row g-2 align-items-end">
+        <div class="col-12">
+            <?= Html::label('Nombre', 'buscar-receta', ['class' => 'form-label']) ?>
+            <?= Html::input('search', 'q', $q, [
+                'id' => 'buscar-receta',
+                'class' => 'form-control',
+                'maxlength' => 200,
+                'placeholder' => 'Por ejemplo, ensalada',
+            ]) ?>
+        </div>
         <div class="col-12 col-sm">
             <?= Html::label('Categoría', 'filtro-categoria', ['class' => 'form-label']) ?>
             <?= Html::dropDownList('categoria', $categoria, $categorias, [
@@ -43,7 +53,7 @@ $resultados = $recetas->getModels();
         <div class="col-auto">
             <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
             <?php // Solo hace falta "Ver todas" cuando hay algún filtro aplicado. ?>
-            <?php if ($categoria !== '' || $preferencia !== null): ?>
+            <?php if ($q !== '' || $categoria !== '' || $preferencia !== null): ?>
                 <?= Html::a('Ver todas', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
             <?php endif; ?>
         </div>
