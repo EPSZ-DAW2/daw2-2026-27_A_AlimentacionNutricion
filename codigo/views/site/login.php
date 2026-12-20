@@ -93,6 +93,10 @@ $this->params['meta_description'] = 'Accede a tu cuenta para registrar tus comid
                 ¿No puedes acceder a tu cuenta?
                 <?= Html::a('Escríbenos', ['/site/contact']) ?>.
             </p>
+            <p class="auth-help">
+                ¿No tienes cuenta?
+                <?= Html::a('Regístrate aquí', ['/site/signup']) ?>.
+            </p>
         </div>
     </div>
 </div>
