@@ -2193,6 +2193,7 @@ main > .container > .grid-view > .pagination {
 .feed-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 1.1rem;
 }
 
@@ -2280,6 +2281,98 @@ main > .container > .grid-view > .pagination {
     margin-top: auto;
     padding-top: .85rem;
     border-top: 1px dashed var(--app-border);
+}
+
+/* Comentarios aprobados dentro de cada publicación */
+.feed-card-comments {
+    padding-top: .85rem;
+    border-top: 1px dashed var(--app-border);
+}
+
+.feed-card-comments-head {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .65rem;
+}
+
+.feed-card-comments-title {
+    color: var(--app-heading);
+    font-family: var(--app-font-display);
+    font-size: .95rem;
+    font-weight: 760;
+    letter-spacing: -.01em;
+}
+
+.feed-card-comment-link {
+    margin-left: auto;
+    color: var(--app-blue-deep);
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.feed-card-comment-link:hover {
+    color: var(--app-heading);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.feed-card-no-comments {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: .84rem;
+    font-style: italic;
+}
+
+.feed-comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+}
+
+.feed-comment {
+    display: flex;
+    gap: .55rem;
+    padding: .55rem .65rem;
+    border: 1px solid var(--app-border);
+    border-radius: .7rem;
+    background: var(--app-surface-2);
+}
+
+.feed-comment .avatar-sm {
+    width: 26px;
+    height: 26px;
+    margin-top: .05rem;
+    font-size: .7rem;
+}
+
+.feed-comment-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.feed-comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .45rem;
+    font-size: .8rem;
+}
+
+.feed-comment-author {
+    color: var(--app-heading);
+    font-weight: 700;
+}
+
+.feed-comment-text {
+    margin: .2rem 0 0;
+    color: var(--app-text);
+    font-size: .88rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .feed-meta {
