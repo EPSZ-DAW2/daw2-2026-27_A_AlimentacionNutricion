@@ -1,10 +1,12 @@
 <?php
 
+use app\models\Usuario;
 use yii\bootstrap5\ActiveForm;
 use yii\grid\GridView;
 use yii\helpers\Html;
 
 $this->title = $id === null ? 'Añadir alimento' : 'Editar alimento';
+$nutricionistas = $nutricionistas === null ? null : array_map([Usuario::class, 'nombreVisible'], $nutricionistas);
 ?>
 <h1><?= Html::encode($this->title) ?></h1>
 <?php if ($id !== null): ?>
@@ -46,7 +48,11 @@ $this->title = $id === null ? 'Añadir alimento' : 'Editar alimento';
                     'label' => 'Fecha y hora',
                     'value' => static fn ($fila) => (new DateTimeImmutable($fila['Fecha']))->format('d/m/Y H:i:s'),
                 ],
-                'Username:text:Nutricionista',
+                [
+                    'attribute' => 'Username',
+                    'label' => 'Nutricionista',
+                    'value' => static fn ($fila) => Usuario::nombreVisible($fila['Username']),
+                ],
             ],
         ]) ?>
     </div>

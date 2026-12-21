@@ -1,5 +1,6 @@
 <?php
 
+use app\models\Usuario;
 use yii\grid\GridView;
 use yii\helpers\Html;
 
@@ -16,7 +17,12 @@ $this->title = 'Moderación de comunidad';
         'dataProvider' => $contenidos,
         'emptyText' => 'No hay contenidos para revisar.',
         'columns' => [
-            'Titulo:text:Título', 'Contenido:ntext', 'Autor', 'Fecha', 'Estado',
+            'Titulo:text:Título', 'Contenido:ntext',
+            [
+                'attribute' => 'Autor',
+                'value' => static fn ($fila) => Usuario::nombreVisible($fila['Autor']),
+            ],
+            'Fecha', 'Estado',
             [
                 'header' => 'Acciones',
                 'format' => 'raw',

@@ -7,12 +7,14 @@
 /** @var string $destino */
 /** @var string $comentarios */
 
+use app\models\Usuario;
 use yii\helpers\Html;
 
 $esPublicacion = $tipo === 'publicaciones';
 $clave = $esPublicacion ? 'Publicacion_ID' : 'Receta_ID';
 $volver = $esPublicacion ? ['index', 'tipo' => 'publicaciones'] : ['index', 'tipo' => 'recetas'];
 $autor = (string) ($contenido['Autor'] ?? '');
+$autorVisible = Usuario::nombreVisible($autor);
 $inicial = mb_strtoupper(mb_substr(trim($autor), 0, 1));
 $fecha = !empty($contenido['Fecha']) ? strtotime((string) $contenido['Fecha']) : false;
 
@@ -42,7 +44,7 @@ $this->params['breadcrumbs'][] = ['label' => $contenido['Titulo']];
             <span class="avatar avatar-sm" aria-hidden="true"><?= Html::encode($inicial) ?></span>
             <span>
                 <?= $esPublicacion ? 'Publicado por' : 'Receta de' ?>
-                <strong><?= Html::encode($autor) ?></strong>
+                <strong><?= Html::encode($autorVisible) ?></strong>
             </span>
             <?php if ($esPublicacion && $fecha): ?>
                 <span aria-hidden="true">·</span>

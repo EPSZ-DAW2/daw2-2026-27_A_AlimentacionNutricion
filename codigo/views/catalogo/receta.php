@@ -1,9 +1,11 @@
 <?php
 
+use app\models\Usuario;
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
 
 $this->title = $id === null ? 'Añadir receta' : 'Editar receta';
+$autores = $autores === null ? null : array_map([Usuario::class, 'nombreVisible'], $autores);
 ?>
 <h1><?= Html::encode($this->title) ?></h1>
 <?php $form = ActiveForm::begin(['enableClientValidation' => false]); ?>

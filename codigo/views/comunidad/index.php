@@ -5,6 +5,7 @@
 /** @var string $titulo */
 /** @var yii\data\ActiveDataProvider $contenidos */
 
+use app\models\Usuario;
 use yii\bootstrap5\LinkPager;
 use yii\bootstrap5\Nav;
 use yii\helpers\Html;
@@ -113,7 +114,7 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                         <div class="feed-meta">
                             <span class="avatar" aria-hidden="true"><?= Html::encode($inicial($fila['Autor'])) ?></span>
                             <span class="feed-meta-text">
-                                <span class="feed-author"><?= Html::encode($fila['Autor']) ?></span>
+                                <span class="feed-author"><?= Html::encode(Usuario::nombreVisible($fila['Autor'])) ?></span>
                                 <span class="feed-date">Receta de nutrición</span>
                             </span>
                         </div>
@@ -138,7 +139,7 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                         <div class="feed-meta">
                             <span class="avatar avatar-sm" aria-hidden="true"><?= Html::encode($inicial($fila['Autor'])) ?></span>
                             <span class="feed-meta-text">
-                                <span class="feed-author"><?= Html::encode($fila['Autor']) ?></span>
+                                <span class="feed-author"><?= Html::encode(Usuario::nombreVisible($fila['Autor'])) ?></span>
                             </span>
                         </div>
                     </div>
@@ -162,7 +163,7 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                         <div class="feed-meta">
                             <span class="avatar" aria-hidden="true"><?= Html::encode($inicial($fila['Autor'])) ?></span>
                             <span class="feed-meta-text">
-                                <span class="feed-author"><?= Html::encode($fila['Autor']) ?></span>
+                                <span class="feed-author"><?= Html::encode(Usuario::nombreVisible($fila['Autor'])) ?></span>
                                 <span class="feed-date"><?= Html::encode($fechaCorta($fila['Fecha'])) ?></span>
                             </span>
                         </div>

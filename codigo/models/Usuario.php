@@ -33,6 +33,19 @@ class Usuario extends ActiveRecord implements IdentityInterface
         return $this->Usuario_ID;
     }
 
+    /**
+     * Nombre de usuario tal y como se muestra en la interfaz: con la inicial en mayúscula.
+     */
+    public static function nombreVisible(?string $username): string
+    {
+        $username = trim((string) $username);
+        if ($username === '') {
+            return '';
+        }
+
+        return mb_strtoupper(mb_substr($username, 0, 1)) . mb_substr($username, 1);
+    }
+
     public function getAuthKey()
     {
         return hash_hmac('sha256', $this->Usuario_ID . ':' . $this->Password,

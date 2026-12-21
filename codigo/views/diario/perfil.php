@@ -1,8 +1,10 @@
 <?php
 
+use app\models\Usuario;
 use yii\helpers\Html;
 
 $this->title = 'Perfil de seguimiento';
+$perfiles = array_map([Usuario::class, 'nombreVisible'], $perfiles);
 ?>
 
 <h1><?= Html::encode($this->title) ?></h1>

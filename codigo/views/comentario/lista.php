@@ -3,6 +3,7 @@
 /** @var yii\web\View $this */
 /** @var yii\data\ActiveDataProvider $comentarios */
 
+use app\models\Usuario;
 use yii\bootstrap5\LinkPager;
 use yii\helpers\Html;
 
@@ -41,7 +42,7 @@ $fechaHora = static function (?string $valor): string {
                     <span class="avatar" aria-hidden="true"><?= Html::encode(mb_strtoupper(mb_substr(trim((string) $fila['Autor']), 0, 1))) ?></span>
                     <div class="comment-body">
                         <div class="comment-head">
-                            <span class="comment-author"><?= Html::encode($fila['Autor']) ?></span>
+                            <span class="comment-author"><?= Html::encode(Usuario::nombreVisible($fila['Autor'])) ?></span>
                             <span class="chip <?= $claseRol((string) $fila['Rol']) ?>"><?= Html::encode($fila['Rol']) ?></span>
                             <span class="comment-date"><?= Html::encode($fechaHora($fila['Fecha'])) ?></span>
                         </div>

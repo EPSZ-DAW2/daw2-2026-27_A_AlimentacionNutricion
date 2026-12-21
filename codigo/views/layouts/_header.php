@@ -99,6 +99,7 @@ $brandLabel = Html::img(Url::to('@web/logo_2.png'), [
 
 if (!$esInvitado) {
     $nombreUsuario = (string) $usuario->Username;
+    $nombreVisible = \app\models\Usuario::nombreVisible($nombreUsuario);
     $inicial = mb_strtoupper(mb_substr($nombreUsuario, 0, 1));
     $rol = 'Usuario';
     if ($esAdministrador) {
@@ -118,7 +119,7 @@ if (!$esInvitado) {
             [
                 'label' => '<span class="user-chip">'
                     . '<span class="avatar avatar-sm">' . Html::encode($inicial) . '</span>'
-                    . '<span class="user-chip-name">' . Html::encode($nombreUsuario) . '</span>'
+                    . '<span class="user-chip-name">' . Html::encode($nombreVisible) . '</span>'
                     . '</span>',
                 'encode' => false,
                 'linkOptions' => ['aria-label' => 'Menú de usuario'],
@@ -126,7 +127,7 @@ if (!$esInvitado) {
                 'items' => [
                     [
                         'label' => 'Sesión iniciada como'
-                            . '<strong>' . Html::encode($nombreUsuario) . '</strong>'
+                            . '<strong>' . Html::encode($nombreVisible) . '</strong>'
                             . '<span>' . Html::encode($rol) . '</span>',
                         'url' => null,
                         'encode' => false,
