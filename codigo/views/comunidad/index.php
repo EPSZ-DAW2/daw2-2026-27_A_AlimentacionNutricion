@@ -4,7 +4,7 @@
 /** @var string $tipo */
 /** @var string $titulo */
 /** @var yii\data\ActiveDataProvider $contenidos */
-/** @var array $comentariosPorPublicacion */
+/** @var array<int, int> $comentariosPorPublicacion Número de comentarios aprobados por publicación */
 
 use app\models\Usuario;
 use yii\bootstrap5\LinkPager;
@@ -63,14 +63,6 @@ $fechaHora = static function (?string $valor): string {
     return $ts ? date('d/m/Y H:i', $ts) : '';
 };
 $inicial = static fn (?string $nombre): string => mb_strtoupper(mb_substr(trim((string) $nombre), 0, 1));
-$claseRol = static function (string $rol): string {
-    return match ($rol) {
-        'Administrador' => 'chip--peach',
-        'Moderador' => 'chip--blue',
-        'Nutricionista' => 'chip--success',
-        default => 'chip--neutral',
-    };
-};
 
 $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ?>
@@ -164,7 +156,7 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
             <?php foreach ($modelos as $fila): ?>
                 <?php
                 $urlPublicacion = Url::to(['ver-publicacion', 'id' => $fila['Publicacion_ID']]);
-                $comentariosPub = $comentariosPorPublicacion[(int) $fila['Publicacion_ID']] ?? [];
+                $totalComentarios = (int) ($comentariosPorPublicacion[(int) $fila['Publicacion_ID']] ?? 0);
                 ?>
                 <article class="feed-card">
                     <div class="feed-card-top">
@@ -174,26 +166,6 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                         <a href="<?= Html::encode($urlPublicacion) ?>"><?= Html::encode($fila['Titulo']) ?></a>
                     </h2>
                     <p class="feed-card-text"><?= Html::encode($resumen($fila['Contenido'])) ?></p>
-
-                    <?php if ($comentariosPub): ?>
-                        <div class="feed-card-comments">
-                            <div class="feed-comment-list">
-                                <?php foreach ($comentariosPub as $comentario): ?>
-                                    <div class="feed-comment">
-                                        <span class="avatar avatar-sm" aria-hidden="true"><?= Html::encode($inicial($comentario['Autor'])) ?></span>
-                                        <div class="feed-comment-body">
-                                            <div class="feed-comment-head">
-                                                <span class="feed-comment-author"><?= Html::encode(Usuario::nombreVisible($comentario['Autor'])) ?></span>
-                                                <span class="chip <?= $claseRol((string) $comentario['Rol']) ?>"><?= Html::encode($comentario['Rol']) ?></span>
-                                                <span class="comment-date"><?= Html::encode($fechaHora($comentario['Fecha'])) ?></span>
-                                            </div>
-                                            <p class="feed-comment-text"><?= Html::encode(trim((string) $comentario['Contenido'])) ?></p>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    <?php endif; ?>
 
                     <div class="feed-card-footer">
                         <div class="feed-meta">
@@ -205,7 +177,7 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                         </div>
                         <div class="feed-card-footer-actions">
                             <span class="feed-card-comments-title">Comentarios</span>
-                            <span class="comments-count"><?= count($comentariosPub) ?></span>
+                            <span class="comments-count"><?= $totalComentarios ?></span>
                             <a class="feed-card-comment-link" href="<?= Html::encode(Url::to(['/comentario/crear', 'destino' => 'publicacion', 'id' => $fila['Publicacion_ID']])) ?>">
                                 Comentar
                             </a>

@@ -5,7 +5,6 @@ namespace app\controllers;
 use Yii;
 use yii\base\DynamicModel;
 use yii\data\ActiveDataProvider;
-use yii\db\Expression;
 use yii\db\Query;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -52,14 +51,14 @@ class ComunidadController extends Controller
             'sort' => false,
         ]);
 
-        // En la pestaña de publicaciones se muestran también sus comentarios aprobados.
+        // Número de comentarios aprobados de cada publicación (los comentarios se leen dentro de cada una).
         $comentariosPorPublicacion = [];
         if ($tipo === 'publicaciones') {
             $ids = array_map(
                 static fn (array $fila): int => (int) $fila['Publicacion_ID'],
                 $contenidos->getModels(),
             );
-            $comentariosPorPublicacion = $this->comentariosDePublicaciones($ids);
+            $comentariosPorPublicacion = $this->contarComentariosDePublicaciones($ids);
         }
 
         return $this->render('index', [
@@ -71,12 +70,12 @@ class ComunidadController extends Controller
     }
 
     /**
-     * Comentarios aprobados de las publicaciones indicadas, agrupados por Publicacion_ID.
+     * Número de comentarios aprobados de cada publicación, indexado por Publicacion_ID.
      *
      * @param int[] $ids
-     * @return array<int, array<int, array<string, mixed>>>
+     * @return array<int, int>
      */
-    private function comentariosDePublicaciones(array $ids): array
+    private function contarComentariosDePublicaciones(array $ids): array
     {
         if (!$ids) {
             return [];
@@ -85,27 +84,12 @@ class ComunidadController extends Controller
         $filas = (new Query())
             ->from(['d' => 'Comentario2'])
             ->innerJoin(['c' => 'Comentario1'], 'c.Comentario_ID = d.Comentario_ID')
-            ->innerJoin(['u' => 'Usuario'], 'u.Usuario_ID = c.Autor_Usuario_ID')
             ->where(['d.Estado' => 'aprobado', 'c.Publicacion_ID' => $ids])
-            ->select([
-                'd.Comentario_ID', 'c.Publicacion_ID', 'd.Contenido', 'd.Fecha',
-                'Autor' => 'u.Username',
-                'Rol' => new Expression("CASE
-                    WHEN EXISTS (SELECT 1 FROM Super_Administrador sa WHERE sa.Usuario_ID = u.Usuario_ID) THEN 'Administrador'
-                    WHEN EXISTS (SELECT 1 FROM Moderador m WHERE m.Usuario_ID = u.Usuario_ID) THEN 'Moderador'
-                    WHEN EXISTS (SELECT 1 FROM Nutricionista n WHERE n.Usuario_ID = u.Usuario_ID) THEN 'Nutricionista'
-                    WHEN EXISTS (SELECT 1 FROM Registrado r WHERE r.Usuario_ID = u.Usuario_ID) THEN 'Registrado'
-                    ELSE 'Usuario' END"),
-            ])
-            ->orderBy(['d.Fecha' => SORT_ASC, 'd.Comentario_ID' => SORT_ASC])
+            ->select(['c.Publicacion_ID', 'Total' => 'COUNT(*)'])
+            ->groupBy('c.Publicacion_ID')
             ->all();
 
-        $agrupados = [];
-        foreach ($filas as $fila) {
-            $agrupados[(int) $fila['Publicacion_ID']][] = $fila;
-        }
-
-        return $agrupados;
+        return array_map('intval', array_column($filas, 'Total', 'Publicacion_ID'));
     }
 
     public function actionVerPublicacion(int $id): string
