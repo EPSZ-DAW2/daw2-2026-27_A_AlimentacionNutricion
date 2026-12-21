@@ -78,14 +78,6 @@ class SiteController extends Controller
      */
     public function actionIndex(): Response|string
     {
-        $usuario = Yii::$app->user->identity;
-        if ($usuario?->esModerador()) {
-            return $this->redirect(['/moderacion/index']);
-        }
-        if ($usuario?->esNutricionista()) {
-            return $this->redirect(['/catalogo/index']);
-        }
-
         return $this->render('index');
     }
 
@@ -103,15 +95,8 @@ class SiteController extends Controller
         $model = new LoginForm($this->security);
 
         if ($model->load($this->request->post()) && $model->login()) {
-            $usuario = Yii::$app->user->identity;
-            if ($usuario->esModerador()) {
-                return $this->redirect(['/moderacion/index']);
-            }
-            if ($usuario->esNutricionista()) {
-                return $this->redirect(['/catalogo/index']);
-            }
-
-            return $this->goBack();
+            // Tras iniciar sesión, todos los roles van siempre a la página de inicio.
+            return $this->goHome();
         }
 
         $model->password = '';
