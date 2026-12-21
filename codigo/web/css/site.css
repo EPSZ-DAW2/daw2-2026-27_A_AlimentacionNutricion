@@ -2562,6 +2562,261 @@ main > .container > .grid-view > .pagination {
     margin-top: 1.35rem;
 }
 
+/* --------------------------------------------------------------------------
+   14b. Formulario de recetas (catálogo)
+   -------------------------------------------------------------------------- */
+.receta-form .form-card {
+    margin-bottom: 1.25rem;
+    padding: clamp(1.2rem, 2.6vw, 1.9rem);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-sm);
+}
+
+.receta-form .form-card:last-child {
+    margin-bottom: 0;
+}
+
+.receta-form .form-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: 1.15rem;
+}
+
+main .receta-form h2.form-card-title {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: -.015em;
+}
+
+.receta-form .form-hint {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: .87rem;
+    line-height: 1.55;
+}
+
+.receta-form .form-card-head + .form-hint {
+    margin-top: -.55rem;
+    margin-bottom: 1rem;
+}
+
+.receta-form textarea.form-control {
+    min-height: 10.5rem;
+    resize: vertical;
+}
+
+.receta-form .form-text {
+    margin-top: .35rem;
+}
+
+.receta-form .ingredientes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}
+
+.receta-form .ingrediente-fila {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .5rem;
+    border: 1px solid var(--app-border);
+    border-radius: .8rem;
+    background: var(--app-surface);
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.receta-form .ingrediente-fila:focus-within {
+    border-color: var(--app-blue);
+}
+
+.receta-form .ingrediente-fila.is-filled {
+    border-color: color-mix(in srgb, var(--app-peach) 68%, var(--app-border));
+    background: color-mix(in srgb, var(--app-peach-soft) 55%, var(--app-surface));
+}
+
+.receta-form .ingrediente-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: .5rem .75rem;
+    border-color: var(--app-border-strong);
+    border-radius: .6rem;
+    color: var(--app-heading);
+    font-size: .92rem;
+    font-weight: 500;
+}
+
+.receta-form .ingrediente-cantidad {
+    flex: 0 0 122px;
+    flex-wrap: nowrap;
+}
+
+.receta-form .ingrediente-cantidad .form-control {
+    padding: .5rem .6rem;
+    border-radius: .6rem 0 0 .6rem;
+    font-size: .92rem;
+    text-align: right;
+}
+
+.receta-form .ingrediente-cantidad .input-group-text {
+    padding: .35rem .55rem;
+    border-radius: 0 .6rem .6rem 0;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.receta-form .ingrediente-fila.is-filled .ingrediente-cantidad .input-group-text {
+    border-color: color-mix(in srgb, var(--app-peach) 55%, var(--app-border));
+    background: color-mix(in srgb, var(--app-peach) 24%, var(--app-surface));
+    color: var(--app-heading);
+}
+
+.receta-form .ingrediente-quitar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--app-border);
+    border-radius: .6rem;
+    background: transparent;
+    color: var(--app-muted);
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+
+.receta-form .ingrediente-quitar[hidden] {
+    display: none;
+}
+
+.receta-form .ingrediente-quitar:hover {
+    border-color: color-mix(in srgb, var(--app-danger) 45%, transparent);
+    background: var(--app-danger-soft);
+    color: var(--app-danger);
+}
+
+.receta-form .ingrediente-quitar:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+
+.receta-form .form-card-head .btn-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+/* Preferencias como etiquetas seleccionables */
+.preferencias-chips #dynamicmodel-preferencias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.preferencias-chips .form-check {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.preferencias-chips .form-check-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.preferencias-chips .form-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .42rem .82rem .42rem .58rem;
+    border: 1px solid var(--app-border-strong);
+    border-radius: 999px;
+    background: var(--app-surface);
+    color: var(--app-text);
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.preferencias-chips .form-check-label::before {
+    content: "";
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1.5px solid var(--app-border-strong);
+    border-radius: 50%;
+    background: var(--app-surface);
+    font-size: .64rem;
+    font-weight: 800;
+    line-height: 1;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.preferencias-chips .form-check-label:hover {
+    border-color: var(--app-blue);
+}
+
+.preferencias-chips .form-check-input:checked + .form-check-label {
+    border-color: var(--app-peach);
+    background: var(--app-peach-soft);
+    color: var(--app-heading);
+}
+
+.preferencias-chips .form-check-input:checked + .form-check-label::before {
+    content: "✓";
+    border-color: var(--app-peach-strong);
+    background: var(--app-peach-strong);
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .preferencias-chips .form-check-input:checked + .form-check-label::before {
+    color: #1b2b36;
+}
+
+.preferencias-chips .form-check-input:focus-visible + .form-check-label {
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+
+@media (min-width: 992px) {
+    .receta-form .receta-side {
+        position: sticky;
+        top: calc(var(--app-navbar-h) + 1.1rem);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .receta-form .form-card {
+        padding: 1.15rem 1rem;
+        border-radius: var(--app-radius);
+    }
+
+    .receta-form .ingrediente-fila {
+        flex-wrap: wrap;
+    }
+
+    .receta-form .ingrediente-select {
+        flex: 1 1 100%;
+    }
+
+    .receta-form .ingrediente-cantidad {
+        flex: 1 1 auto;
+    }
+}
+
 /* Listas de tomas de agua y recordatorios del diario */
 .lista-registros {
     display: flex;

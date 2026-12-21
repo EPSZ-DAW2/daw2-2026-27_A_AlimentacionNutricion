@@ -171,7 +171,7 @@ class CatalogoController extends Controller
             ->from('Receta_Preferencia')->where(['Receta_ID' => $id])->column();
         $formulario = (new DynamicModel($datos + ['cantidades' => $cantidades, 'autor' => null, 'preferencias' => $marcadas]))
             ->addRule(['Titulo', 'Categoria', 'Instrucciones'], 'trim')
-            ->addRule(['Titulo', 'Categoria', 'Instrucciones', 'cantidades'], 'required')
+            ->addRule(['Titulo', 'Categoria', 'Instrucciones'], 'required')
             ->addRule('Titulo', 'string', ['max' => 200])
             ->addRule('Categoria', 'string', ['max' => 100])
             ->addRule('Instrucciones', 'string', ['max' => 16000])
@@ -194,7 +194,7 @@ class CatalogoController extends Controller
                         return;
                     }
                 }
-            });
+            }, ['skipOnEmpty' => false]);
         if ($autores !== null) {
             $formulario->addRule('autor', 'required')->addRule('autor', 'in', ['range' => array_keys($autores)]);
         }
