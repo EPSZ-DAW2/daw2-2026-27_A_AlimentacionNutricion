@@ -2288,8 +2288,14 @@ main > .container > .grid-view > .pagination {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .35rem .55rem;
+    gap: .45rem .9rem;
     margin-left: auto;
+}
+
+.feed-card-comments-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
 }
 
 .feed-card-comments-title {
@@ -2317,9 +2323,22 @@ main > .container > .grid-view > .pagination {
 }
 
 .feed-card-footer-actions .feed-more {
-    margin-left: .3rem;
-    padding-left: .65rem;
+    padding-left: .9rem;
     border-left: 1px solid var(--app-border);
+}
+
+@media (max-width: 575.98px) {
+    .feed-card-footer-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        gap: .35rem .75rem;
+    }
+
+    .feed-card-footer-actions .feed-more {
+        padding-left: 0;
+        border-left: 0;
+    }
 }
 
 .feed-card-comment-link:hover {

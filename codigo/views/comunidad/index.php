@@ -176,11 +176,13 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                             </span>
                         </div>
                         <div class="feed-card-footer-actions">
-                            <span class="feed-card-comments-title">Comentarios</span>
-                            <span class="comments-count"><?= $totalComentarios ?></span>
-                            <a class="feed-card-comment-link" href="<?= Html::encode(Url::to(['/comentario/crear', 'destino' => 'publicacion', 'id' => $fila['Publicacion_ID']])) ?>">
-                                Comentar
-                            </a>
+                            <span class="feed-card-comments-meta">
+                                <span class="feed-card-comments-title">Comentarios</span>
+                                <span class="comments-count"><?= $totalComentarios ?></span>
+                                <a class="feed-card-comment-link" href="<?= Html::encode(Url::to(['/comentario/crear', 'destino' => 'publicacion', 'id' => $fila['Publicacion_ID']])) ?>">
+                                    Comentar
+                                </a>
+                            </span>
                             <a class="feed-more" href="<?= Html::encode($urlPublicacion) ?>">Ver publicación <?= $flecha ?></a>
                         </div>
                     </div>
