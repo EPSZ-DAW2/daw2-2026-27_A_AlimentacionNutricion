@@ -175,17 +175,8 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                     </h2>
                     <p class="feed-card-text"><?= Html::encode($resumen($fila['Contenido'])) ?></p>
 
-                    <div class="feed-card-comments">
-                        <div class="feed-card-comments-head">
-                            <span class="feed-card-comments-title">Comentarios</span>
-                            <span class="comments-count"><?= count($comentariosPub) ?></span>
-                            <a class="feed-card-comment-link" href="<?= Html::encode(Url::to(['/comentario/crear', 'destino' => 'publicacion', 'id' => $fila['Publicacion_ID']])) ?>">
-                                Comentar
-                            </a>
-                        </div>
-                        <?php if (!$comentariosPub): ?>
-                            <p class="feed-card-no-comments">Todavía no hay comentarios aprobados en esta publicación.</p>
-                        <?php else: ?>
+                    <?php if ($comentariosPub): ?>
+                        <div class="feed-card-comments">
                             <div class="feed-comment-list">
                                 <?php foreach ($comentariosPub as $comentario): ?>
                                     <div class="feed-comment">
@@ -201,8 +192,8 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                                     </div>
                                 <?php endforeach; ?>
                             </div>
-                        <?php endif; ?>
-                    </div>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="feed-card-footer">
                         <div class="feed-meta">
@@ -212,7 +203,14 @@ $flecha = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="c
                                 <span class="feed-date"><?= Html::encode($fechaCorta($fila['Fecha'])) ?></span>
                             </span>
                         </div>
-                        <a class="feed-more" href="<?= Html::encode($urlPublicacion) ?>">Ver publicación <?= $flecha ?></a>
+                        <div class="feed-card-footer-actions">
+                            <span class="feed-card-comments-title">Comentarios</span>
+                            <span class="comments-count"><?= count($comentariosPub) ?></span>
+                            <a class="feed-card-comment-link" href="<?= Html::encode(Url::to(['/comentario/crear', 'destino' => 'publicacion', 'id' => $fila['Publicacion_ID']])) ?>">
+                                Comentar
+                            </a>
+                            <a class="feed-more" href="<?= Html::encode($urlPublicacion) ?>">Ver publicación <?= $flecha ?></a>
+                        </div>
                     </div>
                 </article>
             <?php endforeach; ?>
