@@ -41,6 +41,11 @@ class ComunidadController extends Controller
     public function actionIndex(string $tipo = 'publicaciones'): string
     {
         $config = $this->tipo($tipo);
+        $usuario = Yii::$app->user->identity;
+        if ($tipo === 'comentarios' && !$usuario->esSuperAdministrador()) {
+            throw new ForbiddenHttpException('Solo el administrador puede ver el listado de comentarios.');
+        }
+
         $contenidos = new ActiveDataProvider([
             'query' => $this->contenidosAprobados($config),
             'key' => $config['tabla'] . '_ID',
@@ -169,6 +174,9 @@ class ComunidadController extends Controller
         $usuario = Yii::$app->user->identity;
         if (!$usuario->esRegistrado() && !$usuario->esSuperAdministrador()) {
             throw new ForbiddenHttpException('Tu cuenta no puede publicar en la comunidad.');
+        }
+        if ($tipo === 'comentarios' && !$usuario->esSuperAdministrador()) {
+            throw new ForbiddenHttpException('Solo el administrador puede crear comentarios generales.');
         }
 
         $config = $this->tipo($tipo);

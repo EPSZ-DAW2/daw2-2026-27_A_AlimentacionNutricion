@@ -17,7 +17,9 @@ $this->title = 'Comunidad y soporte';
 $this->params['meta_description'] = 'Publicaciones, comentarios y recetas compartidas por la comunidad.';
 
 $modelos = $contenidos->getModels();
-$puedeEscribir = in_array($tipo, ['publicaciones', 'comentarios'], true);
+$esAdministrador = Yii::$app->user->identity?->esSuperAdministrador() ?? false;
+// La pestaña de comentarios generales es solo para el Super-Administrador.
+$puedeEscribir = $tipo === 'publicaciones' || ($tipo === 'comentarios' && $esAdministrador);
 $esComentario = $tipo === 'comentarios';
 $esReceta = $tipo === 'recetas';
 $textoCrear = $esComentario ? 'Escribir comentario' : 'Escribir publicación';
@@ -32,6 +34,7 @@ $pestanas = [
         'label' => 'Comentarios',
         'url' => ['index', 'tipo' => 'comentarios'],
         'active' => $tipo === 'comentarios',
+        'visible' => $esAdministrador,
     ],
     [
         'label' => 'Recetas',
